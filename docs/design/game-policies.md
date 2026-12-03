@@ -105,7 +105,7 @@ Prefer simple, explicit designs and consistent behavior across games. Treat like
 - Keyboard focus moves through a row of buttons left to right, in the order they show, and a modal's close X comes last. This applies to card footers, dialogue and opening navigation and every other button row. A surface's declared default action, such as Enter on a card that holds focus itself, is unchanged.
 - A change a player can see is approved from before and after captures; a restructuring is pixel-identical.
 
-Display the current state directly below each toggle control. Use **Shown** or **Hidden** for display visibility and **On** or **Off** where they describe the setting. Keep the control label, accessible state and existing interaction behavior.
+Display the current state directly below each toggle control. Use **Shown** or **Hidden** for display visibility and **On** or **Off** where they describe the setting. Keep the control label, accessible state and existing interaction behavior. Archie's top-bar Sound toggle is the exception and shows no state text.
 
 Use Game Kit to render standard text and icon buttons in menus, modals, HUDs and standalone game controls. Game Kit owns rendering, control states and discrete input. Each game supplies its skin, labels, placement and callbacks. Use the shared loading-safe Retry presentation where applicable and size the button to its label plus the game's standard horizontal padding. Preserve its existing height and recovery behaviour. Preserve the existing semantics of continuous steering, dragging, sliders and native editing.
 
