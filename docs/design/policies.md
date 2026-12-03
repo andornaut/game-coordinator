@@ -39,3 +39,4 @@ Shared product and development rules that apply to every game. The canonical tex
 | gc-0045 | Centre two-action footers as one group                        | [gc-0045.md](../work/gc-0045.md) |
 | gc-0046 | Keyboard focus follows screen order                           | [gc-0046.md](../work/gc-0046.md) |
 | gc-0047 | Record answers before a pending question guards wakes         | [gc-0047.md](../work/gc-0047.md) |
+| gc-0048 | Align paging buttons to the footer edges                      | [gc-0048.md](../work/gc-0048.md) |
