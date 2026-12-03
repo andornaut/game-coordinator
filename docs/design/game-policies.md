@@ -101,7 +101,7 @@ Prefer simple, explicit designs and consistent behavior across games. Treat like
 
 - Every card, header, close button, switch, form row, pager, action group and HUD disc comes from Game Kit; a game builds none of them locally, and a missing component is a kit request.
 - Spacing comes from Game Kit tokens applied by the containing group: 16 px between side-by-side buttons, 8 px between stacked standard buttons and 24 px between small buttons. No per-control padding cancelled by negative margins. Archie adopts the tokens with Art, because its geometry is Art-owned on a pixel grid.
-- Each pattern has one layout rule: one centring method, one title pattern, and one footer pattern. A footer with two actions centres them as one group, 16 px apart, with the primary on the right. Paging buttons are the exception: Previous sits at the left edge and Next at the right, alone or together. Colours and type come from tokens.
+- Each pattern has one layout rule: one centring method, one title pattern, and one footer pattern. A footer with two actions centres them as one group, 16 px apart, with the primary on the right. Paging buttons without a page count are the exception: Previous sits at the left edge and Next at the right, alone or together. A pager with a page count centres Previous, the count and Next on the full row, with any other action in that row at its left edge. Colours and type come from tokens.
 - Keyboard focus moves through a row of buttons left to right, in the order they show, and a modal's close X comes last. This applies to card footers, dialogue and opening navigation and every other button row. A surface's declared default action, such as Enter on a card that holds focus itself, is unchanged.
 - A change a player can see is approved from before and after captures; a restructuring is pixel-identical.
 
@@ -192,7 +192,7 @@ Pause and Menu are one modal. On Start/title the entry control is Menu and the b
 
 Apply these rules to existing dialogue surfaces where the relevant controls and choices occur.
 
-- Place **Previous** and **Next** in one centered bottom row, with Previous on the left and the shared 16 px horizontal gap when both appear. Center a lone button in the same row. Next is primary whenever shown. Previous uses the secondary style.
+- Place **Previous** and **Next** in one bottom row, Previous at its left edge and Next at its right, alone or together. Next is primary whenever shown. Previous uses the secondary style.
 - Show **Next** on a linear page with a single forward choice. Show **Previous** only after the first page, including at topic lists and internal forks when reached from a preceding page. Previous follows the actual path and leaves committed outcomes intact.
 - Show **Skip** separately at the top right only when both the current page and its immediate next page show **Next**. Skip can pass optional dialogue and leaves material choices for the player.
 - On pages with multiple options, show the authored questions, responses or actions and omit **Next**. Use a descriptive label for each option and avoid **Next**, **Continue**, **Skip** and **Previous** as option labels. Remove the generic **Ask more** gateway. When topics are optional, include a named action that resumes the main conversation.
