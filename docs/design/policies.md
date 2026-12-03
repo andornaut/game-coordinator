@@ -36,3 +36,4 @@ Shared product and development rules that apply to every game. The canonical tex
 | gc-0041 | Group coordinator guides, design and reference docs           | [gc-0041.md](../work/gc-0041.md) |
 | gc-0042 | Confirm mobile platform Back from Start                       | [gc-0042.md](../work/gc-0042.md) |
 | gc-0044 | Delete merged, superseded and abandoned branches              | [gc-0044.md](../work/gc-0044.md) |
+| gc-0045 | Centre two-action footers as one group                        | [gc-0045.md](../work/gc-0045.md) |

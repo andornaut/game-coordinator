@@ -101,7 +101,7 @@ Prefer simple, explicit designs and consistent behavior across games. Treat like
 
 - Every card, header, close button, switch, form row, pager, action group and HUD disc comes from Game Kit; a game builds none of them locally, and a missing component is a kit request.
 - Spacing comes from Game Kit tokens applied by the containing group: 16 px between side-by-side buttons, 8 px between stacked standard buttons and 24 px between small buttons. No per-control padding cancelled by negative margins. Archie adopts the tokens with Art, because its geometry is Art-owned on a pixel grid.
-- Each pattern has one layout rule: one centring method, one title pattern, and one footer pattern with secondary left and primary right where edges are pinned. Colours and type come from tokens.
+- Each pattern has one layout rule: one centring method, one title pattern, and one footer pattern. A footer with two actions centres them as one group, 16 px apart, with the primary on the right. Colours and type come from tokens.
 - A change a player can see is approved from before and after captures; a restructuring is pixel-identical.
 
 Display the current state directly below each toggle control. Use **Shown** or **Hidden** for display visibility and **On** or **Off** where they describe the setting. Keep the control label, accessible state and existing interaction behavior.
