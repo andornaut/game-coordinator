@@ -36,10 +36,10 @@ Status: `ck handoff show [--id ID]`, `dk G status --game G`.
 
 Verify every target role’s exact identity and acceptance using the [handoff procedure](../../docs/guides/operations.md#verify-and-complete-a-handoff). Obtain that acceptance before selecting the target harness.
 
-1. game-coordinator: read the revision, then `ck harness select --harness TARGET --expected-revision N --role R|--app G` for the scope. This fences the source out.
-2. `ck msg send` each target role its complete checklist, which also wakes it. The checklist: read `current.md`; `ck session start` verify `main` equals `origin/main` and kit tags and candidates against stored artifacts; reconcile pending questions as in [game-sessions](../game-sessions/SKILL.md#resume-existing-sessions); resume independent approved work; tell dependants who owns it now; `ck handoff active` releases only its handoff hold.
+1. The currently bound game-coordinator reads the revision and runs `ck harness select --harness TARGET --expected-revision N --role R|--app G` for the scope. If game-coordinator is transferring, its source runs the selection after collecting the target acceptance evidence. The new coordinator runs `ck session start` after selection.
+2. `ck msg send` each selected peer its complete checklist, which also wakes it. Read `current.md`, run `ck session start`, and verify `main` against `origin/main` and kit tags and candidates against stored artifacts. Reconcile pending questions as in [game-sessions](../game-sessions/SKILL.md#resume-existing-sessions). Run `ck handoff active` for the exact handoff ID to release its hold, tell dependants who owns the work, and resume independent approved work. The new coordinator handles its own activation directly.
 3. `dk G runner start --game G` for each game, with the SSH agent in its environment (`SSH_AUTH_SOCK`, or pushes fail); `status` must show one lock holder and a supported coordinator CLI. The next :30 review confirms coverage.
-4. `ck msg send` COMPLETE to the source game-coordinator. Source sessions `/exit`. Verify each source frontend ended (pane dead, `#{pane_current_command}` changed, or no process with that ID); typed input is not evidence. `ck handoff state completed --id ID`.
+4. After all selected roles are active, use the [source closeout procedure](../../docs/guides/operations.md#verify-and-complete-a-handoff) to notify the outgoing coordinator, collect exit evidence and verify each source frontend ended. Run `ck handoff state completed --id ID` for each handoff after verification.
 
 ## Rollback (before completed)
 
