@@ -1,6 +1,6 @@
 ---
 name: game-handoff
-description: Move named games and kits, or all of them, between Claude and Codex in three modes. prepare winds the source down to a clean, idle stop; send starts the target sessions by registered ID; complete selects the target harness and activates it. Use game-sessions for same-harness recovery.
+description: Move selected game and kit roles between Claude and Codex. Prepare parks the source, send starts fresh held destination conversations, and complete transfers authority and closes the source. Use game-sessions for same-harness recovery.
 ---
 
 # Game handoff
@@ -19,7 +19,7 @@ Status: `ck handoff show [--id ID]`, `dk G status --game G`.
    - kits: never stop mid-release (tag, assets, verification and tag CI all done, or nothing pushed); record the last tag and SHA and any candidate (SHA, archive sha256);
    - promote anything the target needs out of scratch to a durable path;
    - record consumer adoption waits and who owes what;
-   - close or retain inbox items; record open user questions with `ck question open` and holds with `ck hold set`;
+   - close or retain inbox items; record unanswered questions with `ck question open` and holds with `ck hold set`; preserve each pending question's exact text, options, recommendation and durable reference so the new owner can re-prompt in its new conversation;
    - release containers, workers and scratch; list operator-only leftovers with their command;
    - update `current.md`: state, branches, open work, next action.
 3. Open questions do not block prepare; report prompts that hold a role. When every role is ready, deliver first: for each game whose local `main` is ahead of `origin/main`, `dk G request --game G --id ID` and wait for its COMPLETE (red goes to its Tech; a user pause stands). Then `dk G runner stop --game G` (waits for idle and drained). The review host stops last; report that reviews pause. Sessions cancel loops and crons they own.
@@ -28,16 +28,16 @@ Status: `ck handoff show [--id ID]`, `dk G status --game G`.
 ## send (source to target)
 
 1. Check source and target quota: Claude `7d:N%`, Codex `weekly N% left`. If the target has none left, or the source cannot finish `complete` and rollback, stay at `prepared`, report, and start nothing.
-2. Start each target role session by its registered ID: `node scripts/sessions.mjs resume --role ROLE --harness TARGET --held`. It owns the launch, cwd, socket and windows. Send can be re-run: resume starts only `missing` and `dead` slots.
-3. On a relaunched Claude session, confirm only the exact "Loading development channels" prompt: option 1 highlighted, the role channel listed, no draft text. Report a directory-trust prompt to the user; answer nothing else.
-4. Start the target game-coordinator last with "run `game-handoff complete` for the scope". `ck handoff state sent --id ID`.
+2. Create and register one fresh held conversation per selected role using the [fresh destination procedure](../../docs/guides/operations.md#prepare-fresh-handoff-destinations). Reuse a destination ID only to retry this exact handoff.
+3. Start each fresh destination with its current checkpoint, exact handoff ID and held instruction. On Claude, confirm only the exact "Loading development channels" prompt with option 1 highlighted, the role channel listed and no draft text. Report a directory-trust prompt to the user.
+4. Start the destination game-coordinator last with "run `game-handoff complete` for the scope". Run `ck handoff state sent --id ID`.
 
 ## complete (target)
 
 Verify every target role’s exact identity and acceptance using the [handoff procedure](../../docs/guides/operations.md#verify-and-complete-a-handoff). Obtain that acceptance before selecting the target harness.
 
 1. The currently bound game-coordinator reads the revision and runs `ck harness select --harness TARGET --expected-revision N --role R|--app G` for the scope. If game-coordinator is transferring, its source runs the selection after collecting the target acceptance evidence. The new coordinator runs `ck session start` after selection.
-2. `ck msg send` each selected peer its complete checklist, which also wakes it. Read `current.md`, run `ck session start`, and verify `main` against `origin/main` and kit tags and candidates against stored artifacts. Reconcile pending questions as in [game-sessions](../game-sessions/SKILL.md#resume-existing-sessions). Run `ck handoff active` for the exact handoff ID to release its hold, tell dependants who owns the work, and resume independent approved work. The new coordinator handles its own activation directly.
+2. `ck msg send` each selected peer its complete checklist, which also wakes it. Read `current.md`, run `ck session start`, and verify `main` against `origin/main` and kit tags and candidates against stored artifacts. Re-prompt recorded unanswered questions as in [game-sessions](../game-sessions/SKILL.md#resume-existing-sessions). Run `ck handoff active` for the exact handoff ID to release its hold, tell dependants who owns the work, and resume independent approved work. The new coordinator handles its own activation directly.
 3. `dk G runner start --game G` for each game, with the SSH agent in its environment (`SSH_AUTH_SOCK`, or pushes fail); `status` must show one lock holder and a supported coordinator CLI. The next :30 review confirms coverage.
 4. After all selected roles are active, use the [source closeout procedure](../../docs/guides/operations.md#verify-and-complete-a-handoff) to notify the outgoing coordinator, collect exit evidence and verify each source frontend ended. Run `ck handoff state completed --id ID` for each handoff after verification.
 
