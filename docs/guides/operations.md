@@ -126,6 +126,11 @@ and active references and consumers clear, delete its exports and rehearsal copi
 counts, verification and any retained exceptions in a compact receipt. Routine cleanup makes no
 backup, restore or archive of closed metadata. Keep design decisions in the owning repositories.
 
+During the existing review, reconcile retained payloads against live work, message and operation
+records. A folder name or historical reference alone is insufficient. Verify any current use and its
+owner. Remove closed derived payloads and unassociated files with no verified current use, including
+copies under old handoff names. Preserve unique unshipped work, unresolved questions and active holds.
+
 Use `store history-prune` on Coordination Kit 10.10.0 to preview eligibility and peak allocated
 space without creating files. Pass `--account-path` for each bookkeeping location outside the
 Kit's managed roots, including any existing external backup and restore locations. Check that
@@ -139,14 +144,16 @@ exact plan using the same paths. Check the selected journal and keep the compact
 Use `var/transactions/<repository>/<work-id>/<attempt>/` in the coordinator checkout for
 disposable handoff data. For a transaction without a work file, use its exact original message or
 operation ID in the work ID position. Put copied sources, dependency installs, generated builds,
-full logs, raw traces and captures under the attempt directory. Keep the compact result and links
-in the existing work or evidence record. Point that record to the directory while it remains in use.
+full logs, raw traces and captures under the attempt directory. When allocating the directory, link
+it from the existing work, message or operation record with the exact ID, owner and removal boundary.
+If a handoff needs the payload, identify its consumer and keep the same link. Record verified
+purposes outside a transaction in the owning record with the path, owner and removal boundary.
 
 The owner derives open or closed status from the existing work, message or operation record.
 At handoff closure, record consumption and any continuing dependency on the work item.
 Once the work is shipped or otherwise closed and the last consumer is done, remove the exact
-attempt directory and any released legacy payloads in place. Use the existing work record
-when it already contains the shipped revision and outcome. Every build input belongs in
+attempt directory and any released legacy payloads in place. Close the link with a compact outcome
+in the existing work, message or operation record. Every build input belongs in
 the repository or an immutable published dependency pinned there. List any exception with
 the exact owner, current consumer and removal boundary. Keep live handoffs at their current
 paths until their consumers finish.

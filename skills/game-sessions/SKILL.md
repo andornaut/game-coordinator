@@ -33,6 +33,8 @@ An explicit same-harness replacement request authorizes changing the ID, nothing
 4. The replacement runs `ck session start`, reconciles the old inbox with exact IDs and outcomes, and never copies old decisions as answers to new questions.
 5. Check `dk G status --game G` for each game. Recovery may complete while scheduled coverage stays pending until the next genuine :30 review.
 
-## Report
+## Close out and report
 
-Each role restored, pending or blocked, with its verification limits. Never claim scheduled review coverage from frontend presence alone.
+Apply the [coordination storage rule](../../docs/guides/operations.md#coordination-storage). Retain a compact recovery outcome and links to active work or verified current dependencies. Remove generated recovery payloads after their consumers finish.
+
+Report each role restored, pending or blocked, with its verification limits. Never claim scheduled review coverage from frontend presence alone.

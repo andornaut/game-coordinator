@@ -12,7 +12,7 @@ These contracts describe duties and desired capabilities. They grant no authorit
 - Use published pinned kits; games never import peer source.
 - Report exact revisions, checks, limitations and next owners; source READY, work ready and transport acceptance are not completion.
 - Keep proposed, approved, implemented, checked, integrated, deployed and accepted distinct; approval does not prove runtime behavior.
-- Remove consumed scratch after shipment; keep the work outcome.
+- Link scratch to work. Delete orphaned or closed outputs.
 
 ## Workflow
 

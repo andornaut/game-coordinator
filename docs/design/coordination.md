@@ -22,3 +22,4 @@ The role catalog, startup orientation, shared tooling adoption and the work prot
 | gc-0043 | Fix coordinator recovery and operator guidance                         | [gc-0043.md](../work/gc-0043.md) |
 | gc-0049 | Prune redundant coordinator tests                                      | [gc-0049.md](../work/gc-0049.md) |
 | gc-0050 | Retain coordination messages by purpose                                | [gc-0050.md](../work/gc-0050.md) |
+| gc-0051 | Associate coordination payloads and remove obsolete copies             | [gc-0051.md](../work/gc-0051.md) |
