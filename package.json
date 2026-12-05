@@ -8,7 +8,7 @@
     "lint": "shellcheck -x -P SCRIPTDIR tests/container/stock tests/container/check-stock tests/container/markdown && markdownlint-cli2"
   },
   "devDependencies": {
-    "@andornaut/coordination-kit": "https://github.com/andornaut/coordination-kit/releases/download/v10.8.1/coordination-kit-10.8.1.tgz",
+    "@andornaut/coordination-kit": "https://github.com/andornaut/coordination-kit/releases/download/v10.8.3/coordination-kit-10.8.3.tgz",
     "@andornaut/delivery-kit": "https://github.com/andornaut/delivery-kit/releases/download/v8.9.0/delivery-kit-8.9.0.tgz",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
