@@ -117,11 +117,13 @@ references and consumers have cleared. Keep designs, decisions and essential evi
 owning work. Keep a compact receipt with affected counts, the verification result and any retained
 exceptions.
 
-On Coordination Kit 10.9.0, use `store compaction-plan --policy policy-closed-history --preview`
-to count eligible message bodies. Its activation requires a full independent restore. Defer physical
-message-body compaction until the installed Kit provides a validated path that works without a
-backup or restore. Continue closing and transferring messages during normal reviews. Preserve live
-work, unresolved originals, decisions, holds, runner cursors and deduplication keys.
+Use `store history-prune` on Coordination Kit 10.10.0 to preview eligibility and peak allocated
+space without creating files. Pass `--account-path` for each bookkeeping location outside the
+Kit's managed roots, including any existing external backup and restore locations. Check that
+the plan preserves live work, unresolved originals, decisions, holds, runner cursors and current
+deduplication keys. Apply at a verified idle and drained boundary with the same paths,
+`--plan-sha256` from the preview and the existing approval reference. If interrupted, retry the
+exact plan using the same paths. Check the selected journal and keep the compact result.
 
 ## Sessions and handoffs
 
