@@ -102,27 +102,26 @@ delivery-kit delivers game-coordinator's review once per hour at :30 in America/
 
 Use the existing hourly :30 reviews without adding timers or teams. Preserve handoff and activation guards when communicating with held owners.
 
-After reconciling the inbox, run `store compaction-plan --policy policy-closed-history --preview`
-with the installed Coordination Kit. An empty preview ends the pass without creating a backup or
-restore. For a nonempty preview, use the [compaction runbook](https://github.com/andornaut/coordination-kit/blob/v10.7.0/docs/reference/store.md#standing-closed-history-policy)
-to plan on an independent restore, prepare, activate and verify the exact selection. Use the standing
-policy approval for eligible bodies. For an already authorized exact cohort, use the coordinator's
-[standing activation authority](../work/gc-0050.md#decisions) as its receipt approval reference.
-Check reporter backlog and writer custody before activation. Preserve live dependencies and delivery
-records, and bring changes to the authorized scope to the user only when they require a decision.
+### Coordination storage
 
-### Retire legacy message history
+Keep coordination bookkeeping below 10 GB of allocated disk space across the local journal, shared
+state root, runner bookkeeping, handoff evidence and any temporary copies. Check usage during
+existing reviews and before allocating scratch. At 8 GB, delete eligible generated copies and
+retain only compact dispositions and evidence with current consumers. If a discretionary operation
+would exceed 10 GB, defer that operation and record the largest remaining owner paths. Inbox handling
+and delivery continue.
 
-Use the installed Coordination Kit's `store history-reset-plan` with an independent restore at the
-exact drained journal head. Preserve the external delivery cursors and verify every live reader
-supports the new checkpoint format. Review the candidate inventory and confirm that open messages,
-unconfirmed originals, decisions, work and active routing keys survive the reset.
+Routine cleanup makes no backup, restore or archive of closed metadata. Delete obsolete generated
+review snapshots and rehearsal copies once their required outcomes are recorded and their active
+references and consumers have cleared. Keep designs, decisions and essential evidence with their
+owning work. Keep a compact receipt with affected counts, the verification result and any retained
+exceptions.
 
-Prepare with the verified plan digest and activate with the exact receipt and approval reference.
-Reopen the selected journal and verify the first genuine write and the protected state. Keep the
-independent restore. Run `store history-reset-retire` first as a preview. Apply only the separately
-authorized retirement manifest and verify replay with the listed files absent. Replan if the head,
-registry, cursors or manifest changed. Scheduled reviews and delivery keep their normal cadence.
+On Coordination Kit 10.9.0, use `store compaction-plan --policy policy-closed-history --preview`
+to count eligible message bodies. Its activation requires a full independent restore. Defer physical
+message-body compaction until the installed Kit provides a validated path that works without a
+backup or restore. Continue closing and transferring messages during normal reviews. Preserve live
+work, unresolved originals, decisions, holds, runner cursors and deduplication keys.
 
 ## Sessions and handoffs
 
