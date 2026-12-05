@@ -119,10 +119,12 @@ the ceiling or cannot be measured. Resolve overages through owner cleanup. This 
 check and adds no delivery gate.
 
 Apply [resource cleanup](../design/game-policies.md#resource-cleanup) at shipment and transaction
-closure, even below the storage threshold. Delete obsolete generated review snapshots and rehearsal
-copies once their required outcomes are recorded and their active references and consumers have
-cleared. Keep a compact cleanup receipt with affected counts, verification and retained exceptions.
-Routine cleanup makes no backup, restore or archive of closed metadata.
+closure, even below the storage threshold. Keep full queue, status and history exports in transaction
+scratch while reconciling a review. Close the review with counts, dispositions, and links to the
+existing records for unresolved originals, decisions and unavailable scope. When the review closes
+and active references and consumers clear, delete its exports and rehearsal copies. Record cleanup
+counts, verification and any retained exceptions in a compact receipt. Routine cleanup makes no
+backup, restore or archive of closed metadata. Keep design decisions in the owning repositories.
 
 Use `store history-prune` on Coordination Kit 10.10.0 to preview eligibility and peak allocated
 space without creating files. Pass `--account-path` for each bookkeeping location outside the
