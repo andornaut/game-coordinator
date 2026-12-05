@@ -111,6 +111,11 @@ retain only compact dispositions and evidence with current consumers. If a discr
 would exceed 10 GB, defer that operation and record the largest remaining owner paths. Inbox handling
 and delivery continue.
 
+Keep `var/handoffs/` below 1 GB across all owners. Use it for compact receipts and references
+to exact revisions, outcomes and durable decisions. Keep design decisions in their owning
+records. At existing reviews, remove released legacy payloads and record any exceptions
+that keep handoffs above the ceiling, with their owners and removal boundaries.
+
 Apply [resource cleanup](../design/game-policies.md#resource-cleanup) at shipment and transaction
 closure, even below the storage threshold. Delete obsolete generated review snapshots and rehearsal
 copies once their required outcomes are recorded and their active references and consumers have
@@ -136,7 +141,8 @@ in the existing work or evidence record. Point that record to the directory whil
 The owner derives open or closed status from the existing work, message or operation record.
 After closure and the last consumer, remove the exact attempt directory. Clean up released
 historical data in place. Keep live handoffs at their current paths until their consumers finish.
-Runner state, coordination state, durable evidence and published artifacts have separate homes.
+Place new generated data in transaction scratch from the start. Runner state, coordination state,
+durable evidence and published artifacts have separate homes.
 
 ## Sessions and handoffs
 
