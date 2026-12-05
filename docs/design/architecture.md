@@ -125,6 +125,7 @@ workspace/
     var/                             ignored delivery and historical evidence
       games/archies-dog-walks/bus/  runner state and delivery control
       handoffs/                    retained evidence and checkpoint history
+      transactions/                disposable handoff attempts by repository and work ID
   archies-dog-walks/
     delivery-kit.json                tracked game delivery configuration
     package.json, package-lock.json  tracked game dependencies and pins
@@ -144,6 +145,7 @@ workspace/
 | Coordinator `var/games/<game>/bus/`                                                               | Delivery control, resident state, logs and ingest cursors.                                                       |
 | Coordinator `.coordination-kit/handoffs/` and `.coordination-kit/session-frontends/`              | Live checkpoints and generated per-conversation Claude channel configuration.                                    |
 | Coordinator `var/handoffs/`                                                                       | Review receipts, retained evidence and checkpoint history.                                                       |
+| Coordinator `var/transactions/<repository>/<work-id>/<attempt>/`                                  | Generated handoff data removed after closure and the last consumer.                                              |
 | Configured external state root, or `.coordination-kit/` when unset                                | Wake and channel state and artifacts.                                                                            |
 | Coordinator `var/reviews/` and `var/scratch/`                                                     | Retained review evidence and temporary output as needed.                                                         |
 | Outside the coordinator checkout                                                                  | Independent backups and restore evidence.                                                                        |

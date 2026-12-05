@@ -111,11 +111,11 @@ retain only compact dispositions and evidence with current consumers. If a discr
 would exceed 10 GB, defer that operation and record the largest remaining owner paths. Inbox handling
 and delivery continue.
 
-Routine cleanup makes no backup, restore or archive of closed metadata. Delete obsolete generated
-review snapshots and rehearsal copies once their required outcomes are recorded and their active
-references and consumers have cleared. Keep designs, decisions and essential evidence with their
-owning work. Keep a compact receipt with affected counts, the verification result and any retained
-exceptions.
+Apply [resource cleanup](../design/game-policies.md#resource-cleanup) at shipment and transaction
+closure, even below the storage threshold. Delete obsolete generated review snapshots and rehearsal
+copies once their required outcomes are recorded and their active references and consumers have
+cleared. Keep a compact cleanup receipt with affected counts, verification and retained exceptions.
+Routine cleanup makes no backup, restore or archive of closed metadata.
 
 Use `store history-prune` on Coordination Kit 10.10.0 to preview eligibility and peak allocated
 space without creating files. Pass `--account-path` for each bookkeeping location outside the
@@ -124,6 +124,19 @@ the plan preserves live work, unresolved originals, decisions, holds, runner cur
 deduplication keys. Apply at a verified idle and drained boundary with the same paths,
 `--plan-sha256` from the preview and the existing approval reference. If interrupted, retry the
 exact plan using the same paths. Check the selected journal and keep the compact result.
+
+#### Transaction scratch
+
+Use `var/transactions/<repository>/<work-id>/<attempt>/` in the coordinator checkout for
+disposable handoff data. For a transaction without a work file, use its exact original message or
+operation ID in the work ID position. Put copied sources, dependency installs, generated builds,
+full logs, raw traces and captures under the attempt directory. Keep the compact result and links
+in the existing work or evidence record. Point that record to the directory while it remains in use.
+
+The owner derives open or closed status from the existing work, message or operation record.
+After closure and the last consumer, remove the exact attempt directory. Clean up released
+historical data in place. Keep live handoffs at their current paths until their consumers finish.
+Runner state, coordination state, durable evidence and published artifacts have separate homes.
 
 ## Sessions and handoffs
 
