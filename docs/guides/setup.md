@@ -52,8 +52,8 @@ parentage. Reconcile ambiguous creation before retrying. The session helper resu
 IDs. Verify the managed Codex control socket or effective Claude Remote Control separately.
 
 Use the Coordination Kit registry SDK with a draft following the installed
-[registry schema](https://github.com/andornaut/coordination-kit/blob/v8.0.0/docs/reference/registry.md).
-See the [minimal registry seed](https://github.com/andornaut/coordination-kit/blob/v8.0.0/docs/reference/configuration.md#registry-seed-example).
+[registry schema](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/registry.md).
+See the [minimal registry seed](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/configuration.md#registry-seed-example).
 Use the verified coordinator project ID for `host.nativeProjectId` and set `host.root` to
 `"."`. Give each role its verified native conversation binding and worktree path relative
 to game-coordinator. Use `held` ownership and phase for roles awaiting activation, a
@@ -78,7 +78,7 @@ JS
 
 Configure scheduled reviews once you have a registered host game and an approved review
 minute in `coordination-kit.json`. Use ignored `.coordination-kit/route.json` and the
-[schema-2 route contract](https://github.com/andornaut/coordination-kit/blob/v8.0.0/docs/reference/review.md#review-route).
+[schema-2 route contract](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/review.md#review-route).
 The host game's committed `reports.recipient` selects `game-coordinator`. This example
 uses the game added in the next section.
 
@@ -120,7 +120,7 @@ receipt in the primary checkout. An optional `.coordination-kit/work-protocol.js
 location for wake and channel files and artifacts. Preserve the existing journal, receipt,
 state-root pointer, and independent backups when recovering a workspace.
 
-See the [store layout](https://github.com/andornaut/coordination-kit/blob/v8.0.0/docs/reference/store.md#location-and-settings)
+See the [store layout](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/store.md#location-and-settings)
 and the [upgrade guide](https://github.com/andornaut/coordination-kit/blob/v8.0.0/docs/guides/upgrading.md#coordination-kit-80)
 for a workspace that reports `file-authority-legacy-state`.
 
@@ -133,7 +133,7 @@ location, pins, roles and approvals.
 
 1. Create or prepare the game repository on `main`. Commit its source, checks and kit pins,
    a lockfile and schema-1 `delivery-kit.json`. See the
-   [Delivery Kit configuration reference](https://github.com/andornaut/delivery-kit/blob/v8.1.0/docs/configuration.md)
+   [Delivery Kit configuration reference](https://github.com/andornaut/delivery-kit/blob/v8.8.0/docs/reference/configuration.md)
    for the shape. With Delivery Kit 8.1 or later, use the display name from the coordinator's
    game entry. Supply the matching legacy `reports.project` field only where a supported reader
    requires it. Name `game-coordinator` in `reports.recipient` and `reports.workerParents`. Use existing shared
@@ -176,9 +176,9 @@ node scripts/sessions.mjs plan --role "$GAME_ID/art" \
   --role "$GAME_ID/gameplay" --role "$GAME_ID/tech"
 node scripts/sessions.mjs brief --role "$GAME_ID/art" \
   --role "$GAME_ID/gameplay" --role "$GAME_ID/tech" --held
-node "$DK" --root "$COORDINATOR_ROOT" control --game "$GAME_ID" --state paused \
+node "$DK" --root "$COORDINATOR_ROOT" control --app "$GAME_ID" --state paused \
   --reason 'Approved initial pause' --requester game-coordinator
-node "$DK" --root "$COORDINATOR_ROOT" status --game "$GAME_ID"
+node "$DK" --root "$COORDINATOR_ROOT" status --app "$GAME_ID"
 ```
 
 If a registered frontend needs to start for held preparation, use the exact roles with

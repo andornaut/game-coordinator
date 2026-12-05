@@ -8,7 +8,7 @@ The [development and delivery policy](../design/game-policies.md#development-and
 
 1. Art and Gameplay hand Tech an exact branch and commit. Tech reviews it and merges it into the game's local `main` once its tests pass. Kit owners integrate their approved work the same way. The integrating owner handles [task branch cleanup](#task-branch-cleanup) as part of landing.
 2. Each game uses at most one resident delivery-kit runner. Hourly departures follow the America/Toronto schedule of Ada the Navigator at :00, Archie at :10 and Chibi at :20. The operational owner can submit a user-authorized ad hoc departure to the same runner. Each game's delivery control enables or pauses both kinds of departure.
-3. A departure runs the full gate on its captured local `main` commit in an isolated container, pushes that exact commit by fast-forward, watches CI for it, and deploys the gated build when CI passes.
+3. A departure captures local `main`, runs its full gate in an isolated container, pushes that exact commit by fast-forward, watches required CI, and deploys the gated build when CI passes. When the range changes only paths under `docs/` and the runner has no pending deployment, it skips the gate and deployment and still pushes the exact commit and watches required CI.
 4. Failures are fixed forward with a new change on `main`. Failed trees are never retried unchanged, and nothing is reverted.
 
 ### Delivery control
@@ -18,15 +18,15 @@ game-coordinator sets the desired state using the configured game `ID`, a `STATE
 ```bash
 COORDINATOR_ROOT="$(pwd -P)"
 DK="$COORDINATOR_ROOT/node_modules/@andornaut/delivery-kit/dist/cli.js"
-node "$DK" --root "$COORDINATOR_ROOT" control --game ID --state STATE \
+node "$DK" --root "$COORDINATOR_ROOT" control --app ID --state STATE \
   --reason 'TEXT' --requester game-coordinator
-node "$DK" --root "$COORDINATOR_ROOT" status --game ID
+node "$DK" --root "$COORDINATOR_ROOT" status --app ID
 ```
 
 The operational owner uses the existing runner request command for a user-authorized ad hoc release.
 
 ```bash
-node "$DK" --root "$COORDINATOR_ROOT" request --game ID --id REQUEST_ID
+node "$DK" --root "$COORDINATOR_ROOT" request --app ID --id REQUEST_ID
 ```
 
 The request captures current `main`. The runner refuses it if `main` changes before departure.
@@ -47,14 +47,15 @@ Use `@andornaut/coordination-kit/build/registry` for registry SDK imports. The `
 
 Every message is committed to the selected coordination store before any native wake. This workspace uses the file authority under `.coordination-kit/coordination/`. `msg send` is the only payload path for role-to-role coordination. Native session messages and channel notifications carry only the wake `N new messages for ROLE: run coordination-kit inbox`.
 
-The writing verbs (`msg send`, `inbox`, `msg done`, `msg retain`) identify the caller by the registry fence: the role whose effective harness binding equals the caller's native conversation ID (`CLAUDE_CODE_SESSION_ID` or `CODEX_THREAD_ID`, or `--native-id ID`). `harness select` rotates the binding. Parents record messages and decisions in their own session. A verified child can use its own binding for the documented linked work verbs. `--worker NAME` is an unverified label.
+The registry fence resolves the caller's native conversation ID (`CLAUDE_CODE_SESSION_ID`, `CODEX_THREAD_ID` or `--native-id ID`) to the effective role binding. `harness select` rotates that binding. An unbound sender can queue a message to a registered role. The recipient preserves the original, asks the user for a decision on that message and records the prompt and reply with [`msg decide`](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/store.md#unverified-originals). Parents record messages and decisions in their own session. Verified Codex children can perform [documented linked work operations](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/store.md#codex-workers) from their own conversations. `--worker NAME` is an unverified label.
 
 Use the shared CLI and root prefix shown below with these arguments.
 
 | Operation | Arguments                                                                                        | Result                                                                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Send      | `msg send --to ROLE --body-file FILE [--intent queue\|unblock] [--id UUID] [--link KIND=REF]...` | Store the message, then attempt at most one guarded wake. Pass `--id` when a retry must not duplicate. `--link` takes values such as `work=ck-0017`. |
-| Read      | `inbox [--include-body] [--all]`                                                                 | List your undelivered and open messages and record them `delivered`.                                                                                 |
+| Read      | `inbox [--include-body] [--all]`                                                                 | Collect your open inbox and record delivery. `--all` includes closed history.                                                                        |
+| Preview   | `inbox --peek`                                                                                   | Read metadata for your unread originals and wakes without recording delivery.                                                                        |
 | Close     | `msg done ID [--work WORK_ID] [--superseded-by ID] [--evidence REF]...`                          | Close your own message as `handled`, or `superseded` with `--superseded-by`, in one write.                                                           |
 | Retain    | `msg retain ID --reason TEXT --next-boundary TEXT [--owner ROLE]`                                | Keep your own message open with an owner, reason and next boundary. Retain again or close later.                                                     |
 | Inspect   | `msg status ID [--include-body]`                                                                 | Read the exact message state and, with a qualified binding, the original body.                                                                       |
@@ -80,9 +81,17 @@ node "$CK" --root "$COORDINATOR_ROOT" msg done ID --work ck-0017
 
 ## Monitoring
 
-delivery-kit delivers game-coordinator's review once per hour at :30 in America/Toronto and bus events as they happen. The review brief is a stored message from `delivery-kit`, at most one page, with `review show` for detail. At every review, game-coordinator works with owners to drain the whole message backlog, including independent work.
+delivery-kit delivers game-coordinator's review once per hour at :30 in America/Toronto and bus events as they happen. The stored brief summarizes the selected review route. Inspect the recorded slot with `review show --app ID --slot ISO_TIMESTAMP` using the review host's ID. At every review, game-coordinator works with owners to reconcile the entire workspace, including independent work.
 
-1. Inventory the store's open messages for every registered role, including game Art, Gameplay and Tech, shared coordinators and kits, plus ready handoffs, from the brief, `review show` and `msg history`. Report unavailable question visibility. An idle session can still have a backlog.
+### Review evidence
+
+- The review records durable questions and each owner's latest answer reference without answer text. Keep these separate from local markers and exact native prompt visibility. Codex history and coarse state can leave the live prompt unknown. Verify the exact prompt with its owner or report the missing evidence and preserve its guard.
+- Check worker lineage under the actual parent. The slot's verified observations, previously verified observations and persisted archive-read progress describe different coverage. Report partial lineage, unavailable worker queues and refused acknowledgments under their owning parent, with a reason and next boundary.
+- Report a newly observed failure separately from failures already reported in earlier slots. The [review reference](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/review.md) defines the recorded fields and observation limits.
+
+### Review pass
+
+1. Inventory open messages and ready handoffs for every registered game, kit and coordinator role, including roles outside the route. Include verified workers through supported queue reads and parent evidence. An idle session can still have a backlog.
 2. Work from exact originals and owner dispositions. Prioritize user replies and dependency unblockers, then process independent work. Verify each retained item’s reason, owner and next boundary.
 3. Use the existing owner pull or handoff for unread, unconfirmed or ambiguous cases. Send new confirmed unblockers with `msg send --intent unblock`. Existing wake deduplication and recipient guards apply. Reconcile ambiguity before any retry and preserve guarded originals.
 4. Surface pending user decisions through their owning session's structured prompt. Preserve unanswered questions, source holds and independent work. Never answer or cancel another owner's question, interrupt or restart its turn, or treat silence as a decision. Route release failures and cross-role dependencies to the role that can resolve them.

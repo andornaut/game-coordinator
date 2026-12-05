@@ -54,7 +54,7 @@ Integrate approved, reviewed work into local main promptly after focused relevan
 
 Working games that pass mandatory gates ship on the normal cadence despite known visual or design regressions, unfinished approved refinements or missing final acceptance. Fix forward without rollback or polish-based delivery holds. Game-breaking failures, required red gates and explicit user delivery pauses remain blockers. Unknown feature authority limits that feature, not unrelated releases.
 
-Both scheduled and user-authorized ad hoc releases use the existing Delivery Kit runner. The operational owner submits ad hoc releases through the runner's supported request command. Both use the same exact-commit gate, push, required CI and deployment flow.
+Both scheduled and user-authorized ad hoc releases use the existing Delivery Kit runner. The operational owner submits ad hoc releases through the runner's supported request command. Both follow the [same exact-commit delivery workflow](../guides/operations.md#delivery).
 
 Acceptance remains open until its clauses are proved, even after deployment. Worker READY, source presence and a successful deployment alone do not establish complete behavior.
 
@@ -328,7 +328,7 @@ Every game and kit repository records design and approved work as committed file
 
 ## Work lifecycle
 
-Work files and their coordination-store records are the single source of truth for every request. Run the verbs through the coordinator-installed CLI: the `work` verbs read `--root` as the repository and take the coordinator from `COORDINATION_KIT_ROOT`; `question`, `hold`, `status` and `graph` read `--root` as the coordinator. Every write is accepted only from the record's owner under the registry fence; a worker writes under its parent's binding. Work records add no admission gate and never change delivery controls.
+Work files and their coordination-store records are the single source of truth for every request. Run the verbs through the coordinator-installed CLI: the `work` verbs read `--root` as the repository and take the coordinator from `COORDINATION_KIT_ROOT`; `question`, `hold`, `status` and `graph` read `--root` as the coordinator. The registry fence limits writes to the record's owner and [verified linked-work operations](../guides/operations.md#role-messaging) by the owner's Codex children. Work records add no admission gate and never change delivery controls.
 
 - **Requests.** Every user request is a work file under [Design and work files](#design-and-work-files), `proposed` until approved. There is no other request record.
 - **Progress.** The item's owner records `work start` (approved on `main`, no covering hold), `work block --reason TEXT --owner ROLE` naming the role that can clear it, `work unblock`, `work ready`, and `work finish` once integration has set `status: done` on `main`. A cross-role child request starts with `--parent REPOSITORY:WORK_ID`. `work show` and `work history` read an item's record, covering holds and events.
