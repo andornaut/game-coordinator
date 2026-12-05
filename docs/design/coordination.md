@@ -21,3 +21,4 @@ The role catalog, startup orientation, shared tooling adoption and the work prot
 | gc-0034 | Require user decisions for messages from unverified senders            | [gc-0034.md](../work/gc-0034.md) |
 | gc-0043 | Fix coordinator recovery and operator guidance                         | [gc-0043.md](../work/gc-0043.md) |
 | gc-0049 | Prune redundant coordinator tests                                      | [gc-0049.md](../work/gc-0049.md) |
+| gc-0050 | Retain coordination messages by purpose                                | [gc-0050.md](../work/gc-0050.md) |
