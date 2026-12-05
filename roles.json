@@ -1,12 +1,13 @@
 {
   "schema": 1,
   "protocol": [
-    "Implement only explicitly approved scope; preserve file ownership maps, WIP, unanswered questions and independent holds.",
-    "Registry entries, briefs and available tools grant no activation, write, publication or delivery authority.",
-    "Send actions, decisions and handoffs only. Link revised requests. At each inbox pull, close with evidence or retain the owner, blocker and next boundary. Native notices only wake.",
-    "Share code only through published pinned kits; games never import another game's source.",
+    "Implement only approved scope; preserve file ownership maps, WIP, unanswered questions and independent holds.",
+    "Registry, briefs and tools grant no activation, write, publication or delivery authority.",
+    "Send actions, decisions and handoffs only. Link revisions. At inbox pull, close with evidence or retain with owner, blocker and next boundary. Native notices only wake.",
+    "Use published pinned kits; games never import peer source.",
     "Report exact revisions, checks, limitations and next owners; source READY, work ready and transport acceptance are not completion.",
-    "Keep proposed, approved, implemented, checked, integrated, deployed and accepted distinct; approval does not prove runtime behavior."
+    "Keep proposed, approved, implemented, checked, integrated, deployed and accepted distinct; approval does not prove runtime behavior.",
+    "Remove consumed scratch after shipment; keep the work outcome."
   ],
   "workflow": [
     {

@@ -111,10 +111,12 @@ retain only compact dispositions and evidence with current consumers. If a discr
 would exceed 10 GB, defer that operation and record the largest remaining owner paths. Inbox handling
 and delivery continue.
 
-Keep `var/handoffs/` below 1 GB across all owners. Use it for compact receipts and references
-to exact revisions, outcomes and durable decisions. Keep design decisions in their owning
-records. At existing reviews, remove released legacy payloads and record any exceptions
-that keep handoffs above the ceiling, with their owners and removal boundaries.
+Keep `var/handoffs/` at or below 1 GB across all owners. Use it for compact receipts and
+references to exact revisions, outcomes and durable decisions. Keep design decisions in
+their owning records. Run `npm run handoffs:check` from the coordinator checkout at existing
+reviews. The check reports allocated bytes by owner and returns a failure when storage exceeds
+the ceiling or cannot be measured. Resolve overages through owner cleanup. This is a storage
+check and adds no delivery gate.
 
 Apply [resource cleanup](../design/game-policies.md#resource-cleanup) at shipment and transaction
 closure, even below the storage threshold. Delete obsolete generated review snapshots and rehearsal
@@ -139,10 +141,13 @@ full logs, raw traces and captures under the attempt directory. Keep the compact
 in the existing work or evidence record. Point that record to the directory while it remains in use.
 
 The owner derives open or closed status from the existing work, message or operation record.
-After closure and the last consumer, remove the exact attempt directory. Clean up released
-historical data in place. Keep live handoffs at their current paths until their consumers finish.
-Place new generated data in transaction scratch from the start. Runner state, coordination state,
-durable evidence and published artifacts have separate homes.
+At handoff closure, record consumption and any continuing dependency on the work item.
+Once the work is shipped or otherwise closed and the last consumer is done, remove the exact
+attempt directory and any released legacy payloads in place. Use the existing work record
+when it already contains the shipped revision and outcome. Every build input belongs in
+the repository or an immutable published dependency pinned there. List any exception with
+the exact owner, current consumer and removal boundary. Keep live handoffs at their current
+paths until their consumers finish.
 
 ## Sessions and handoffs
 
