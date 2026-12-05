@@ -101,11 +101,12 @@ delivery-kit delivers game-coordinator's review once per hour at :30 in America/
 
 Use the existing hourly :30 reviews without adding timers or teams. Preserve handoff and activation guards when communicating with held owners.
 
-After reconciling the inbox, apply the active `policy-closed-history` standing policy at a verified
-journal-writer boundary. Use the installed Coordination Kit [compaction runbook](https://github.com/andornaut/coordination-kit/blob/v10.6.0/docs/reference/store.md#standing-closed-history-policy)
+After reconciling the inbox, run `store compaction-plan --policy policy-closed-history --preview`
+with the installed Coordination Kit. An empty preview ends the pass without creating a backup or
+restore. For a nonempty preview, use the [compaction runbook](https://github.com/andornaut/coordination-kit/blob/v10.7.0/docs/reference/store.md#standing-closed-history-policy)
 to plan on an independent restore, prepare, activate and verify the exact selection. The standing
-approval covers eligible bodies. Preserve genuinely live dependencies, check reporter backlog and
-writer custody, and leave delivery records in place. If no bodies qualify, end the pass.
+approval covers eligible bodies. Check reporter backlog and writer custody before activation.
+Preserve live dependencies and delivery records.
 
 ## Sessions and handoffs
 
