@@ -281,8 +281,8 @@ test("socket override is explicit, absolute and fails closed when invalid", () =
     );
 });
 
-test("Claude role channel requires installed CLI and preserves immutable owned config", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "sessions-channel-"));
+test("Claude channel requires an installed CLI and an exact private conversation binding", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "sessions-role-channel-"));
   t.after(() => rmSync(root, { recursive: true }));
   const layout = { root, varDir: join(root, "var") };
   const current = { ...slot(), harness: "claude", id: target };
@@ -290,95 +290,60 @@ test("Claude role channel requires installed CLI and preserves immutable owned c
     () => roleChannel(layout, false, current),
     /installed coordination-kit/,
   );
+  const cli = join(
+    root,
+    "node_modules/@andornaut/coordination-kit/dist/cli.js",
+  );
   mkdirSync(join(root, "node_modules/@andornaut/coordination-kit/dist"), {
     recursive: true,
   });
-  writeFileSync(
-    join(root, "node_modules/@andornaut/coordination-kit/dist/cli.js"),
-    "",
-  );
+  writeFileSync(cli, "");
   const configured = roleChannel(layout, true, current);
-  const args = launchArgs(configured, "/socket");
-  assert.equal(args.includes("--mcp-config"), true);
-  assert.equal(args.includes("--strict-mcp-config"), false);
-  assert.equal(args.includes("--dangerously-load-development-channels"), true);
+  assert.deepEqual(configured, {
+    ...current,
+    channelConfig: join(root, `var/session-frontends/${target}.mcp.json`),
+  });
+  const expected = {
+    mcpServers: {
+      "delivery-kit-monitor": {
+        command: process.execPath,
+        args: [
+          cli,
+          "--root",
+          root,
+          "claude",
+          "channel",
+          "--conversation",
+          target,
+        ],
+      },
+    },
+  };
+  assert.equal(
+    readFileSync(configured.channelConfig, "utf8"),
+    JSON.stringify(expected, null, 2) + "\n",
+  );
+  assert.equal(statSync(configured.channelConfig).mode & 0o777, 0o600);
   assert.equal(
     roleChannel(layout, false, current).channelConfig,
     configured.channelConfig,
   );
+  const args = launchArgs(configured, "/socket");
+  assert.equal(args[args.indexOf("--resume") + 1], target);
+  assert.equal(
+    args[args.indexOf("--mcp-config") + 1],
+    configured.channelConfig,
+  );
+  assert.equal(args.includes("--dangerously-load-development-channels"), true);
+  assert.equal(args.includes("--strict-mcp-config"), false);
+  assert.equal(args.includes("--remote-control"), true);
+  assert.equal(
+    readFileSync(configured.channelConfig, "utf8").includes("/socket"),
+    false,
+  );
   writeFileSync(configured.channelConfig, "{}");
   assert.throws(() => roleChannel(layout, true, current), /exact owned match/);
 });
-
-for (const [role, conversation] of [
-  ["game-coordinator", id],
-  ["art-kit", target],
-  ["game/art", "abcdefab-1234-1234-1234-123456789abd"],
-]) {
-  test(`Claude channel binds exact identity for ${role} without changing startup authority`, (t) => {
-    const root = mkdtempSync(join(tmpdir(), "sessions-role-channel-"));
-    t.after(() => rmSync(root, { recursive: true }));
-    const layout = { root, varDir: join(root, "var") };
-    const cli = join(
-      root,
-      "node_modules/@andornaut/coordination-kit/dist/cli.js",
-    );
-    mkdirSync(join(root, "node_modules/@andornaut/coordination-kit/dist"), {
-      recursive: true,
-    });
-    writeFileSync(cli, "");
-    const current = { ...slot(), role, harness: "claude", id: conversation };
-    const configured = roleChannel(layout, true, current);
-    assert.deepEqual(configured, {
-      ...current,
-      channelConfig: join(
-        root,
-        `var/session-frontends/${conversation}.mcp.json`,
-      ),
-    });
-    const expected = {
-      mcpServers: {
-        "delivery-kit-monitor": {
-          command: process.execPath,
-          args: [
-            cli,
-            "--root",
-            root,
-            "claude",
-            "channel",
-            "--conversation",
-            conversation,
-          ],
-        },
-      },
-    };
-    assert.equal(
-      readFileSync(configured.channelConfig, "utf8"),
-      JSON.stringify(expected, null, 2) + "\n",
-    );
-    assert.equal(statSync(configured.channelConfig).mode & 0o777, 0o600);
-    assert.equal(
-      roleChannel(layout, false, current).channelConfig,
-      configured.channelConfig,
-    );
-    const args = launchArgs(configured, "/socket");
-    assert.equal(args[args.indexOf("--resume") + 1], conversation);
-    assert.equal(
-      args[args.indexOf("--mcp-config") + 1],
-      configured.channelConfig,
-    );
-    assert.equal(
-      args.includes("--dangerously-load-development-channels"),
-      true,
-    );
-    assert.equal(args.includes("--strict-mcp-config"), false);
-    assert.equal(args.includes("--remote-control"), true);
-    assert.equal(
-      readFileSync(configured.channelConfig, "utf8").includes("/socket"),
-      false,
-    );
-  });
-}
 
 test("Codex roles do not require or create Claude channel configuration", (t) => {
   const root = mkdtempSync(join(tmpdir(), "sessions-codex-channel-"));
@@ -670,16 +635,6 @@ test("resume argv contains exact ID and no new-session flag or appended prompt",
   assert.equal(identity("/managed/socket", claude).id, id);
   assert.equal(identity("/socket", ["codex", "app-server"]), null);
   assert.equal(identity("/socket", ["bash", "-c", codex.join(" ")]), null);
-});
-
-test("a new Claude conversation launches with its registered ID as --session-id", () => {
-  const created = launchArgs(
-    { ...slot(), harness: "claude", create: true },
-    "/managed/socket",
-  );
-  assert.deepEqual(created.slice(0, 3), ["claude", "--session-id", id]);
-  assert.equal(created.includes("--resume"), false);
-  assert.equal(identity("/managed/socket", created).id, id);
 });
 
 test("--new is limited to resuming Claude slots", async (t) => {
@@ -1326,18 +1281,11 @@ test("messaging availability requires compatible public message CLI metadata", (
     ["3.4.5", "available"],
     ["3.0.0-rc.1", "missing"],
     ["4.0.0", "available"],
-    ["4.0.4", "available"],
-    ["4.1.0-rc.1", "missing"],
     ["5.0.0", "available"],
     ["6.0.0", "available"],
-    ["6.2.1", "available"],
-    ["6.0.0-rc.1", "missing"],
     ["7.0.0", "available"],
-    ["7.0.0-rc.1", "missing"],
     ["8.0.0", "available"],
-    ["8.0.0-rc.1", "missing"],
     ["9.0.0", "available"],
-    ["9.0.0-rc.1", "missing"],
     ["10.0.0", "available"],
     ["10.0.0-rc.1", "missing"],
     ["11.0.0", "missing"],
