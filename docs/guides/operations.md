@@ -111,6 +111,19 @@ policy approval for eligible bodies. For an already authorized exact cohort, use
 Check reporter backlog and writer custody before activation. Preserve live dependencies and delivery
 records, and bring changes to the authorized scope to the user only when they require a decision.
 
+### Retire legacy message history
+
+Use the installed Coordination Kit's `store history-reset-plan` with an independent restore at the
+exact drained journal head. Preserve the external delivery cursors and verify every live reader
+supports the new checkpoint format. Review the candidate inventory and confirm that open messages,
+unconfirmed originals, decisions, work and active routing keys survive the reset.
+
+Prepare with the verified plan digest and activate with the exact receipt and approval reference.
+Reopen the selected journal and verify the first genuine write and the protected state. Keep the
+independent restore. Run `store history-reset-retire` first as a preview. Apply only the separately
+authorized retirement manifest and verify replay with the listed files absent. Replan if the head,
+registry, cursors or manifest changed. Scheduled reviews and delivery keep their normal cadence.
+
 ## Sessions and handoffs
 
 Each role keeps its exact conversation IDs and one shared edit worktree. Native cwd stays at the game root, or game-coordinator for kits and game-coordinator. Every role's window belongs in `codex-games` or `claude-games`. A game role's window is the first word of the game's `coordination-kit.json` name plus the role (`ada-tech`, `archie-art`, `chibi-gameplay`). Other windows use the role (`art-kit`, `game-coordinator`). Windows are alphabetical. Moving windows preserves processes and does not activate a role.
