@@ -104,9 +104,11 @@ Use the existing hourly :30 reviews without adding timers or teams. Preserve han
 After reconciling the inbox, run `store compaction-plan --policy policy-closed-history --preview`
 with the installed Coordination Kit. An empty preview ends the pass without creating a backup or
 restore. For a nonempty preview, use the [compaction runbook](https://github.com/andornaut/coordination-kit/blob/v10.7.0/docs/reference/store.md#standing-closed-history-policy)
-to plan on an independent restore, prepare, activate and verify the exact selection. The standing
-approval covers eligible bodies. Check reporter backlog and writer custody before activation.
-Preserve live dependencies and delivery records.
+to plan on an independent restore, prepare, activate and verify the exact selection. Use the standing
+policy approval for eligible bodies. For an already authorized exact cohort, use the coordinator's
+[standing activation authority](../work/gc-0050.md#decisions) as its receipt approval reference.
+Check reporter backlog and writer custody before activation. Preserve live dependencies and delivery
+records, and bring changes to the authorized scope to the user only when they require a decision.
 
 ## Sessions and handoffs
 

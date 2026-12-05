@@ -55,6 +55,8 @@ Classify messages by what the recipient needs to do. A status note that requests
 
 Preserve unresolved questions, holds, unverified originals and ambiguous delivery. After queues drain and routine compaction runs, the target is zero message bodies without a live dependency. Keep only the metadata needed to resolve an ID or deduplicate a retry. The [retention rollout](../work/gc-0050.md) tracks store enforcement and the transition from the existing history policy.
 
+The coordinator executes verified routine compaction under standing approval. Once a cleanup scope is authorized, the coordinator may activate its exact verified receipt without a second user decision. Record the approval, selection and readback. Ask the user when deciding the scope requires a new judgment about unresolved work, missing evidence or a protected original.
+
 ## Session startup
 
 Start every interactive game-development owner inside its appropriate managed tmux session and window on both Claude and Codex: game Art, Gameplay and Tech, shared kits and the coordinator. Follow the [session layout](../guides/operations.md#sessions-and-handoffs).
