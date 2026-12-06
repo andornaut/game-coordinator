@@ -144,6 +144,14 @@ exact plan using the same paths. Check the selected journal and keep the compact
 Check for a usable exact reference before creating a handoff payload. If the operation
 requires local bytes, materialize them only for that operation and keep its receipt.
 
+For source checks, record the repository, exact commit, pinned build inputs and check
+outcome. Use a temporary checkout or archive only for the check that consumes it.
+Retire that copy when the check finishes and the exact reference can serve subsequent
+consumers. Keep the runner's verified deployment inputs while its attempt can still
+retry. After successful delivery or verified abandonment, retain the compact outcome
+and retire unused derived output under the existing owner boundary. Track the runner
+change for a single immutable retry payload in [gc-0052](../work/gc-0052.md).
+
 Use `var/transactions/<repository>/<work-id>/<attempt>/` in the coordinator checkout for
 disposable handoff data. For a transaction without a work file, use its exact original message or
 operation ID in the work ID position. Put copied sources, dependency installs, generated builds,
