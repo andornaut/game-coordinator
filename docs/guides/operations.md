@@ -104,11 +104,11 @@ Use the existing hourly :30 reviews without adding timers or teams. Preserve han
 
 ### Coordination storage
 
-Cap total coordination storage at 1 GB (1,000,000,000 allocated bytes). Count the local journal,
+Keep coordination bookkeeping below 10 GB of allocated disk space. Count the local journal,
 shared state, runner bookkeeping, handoffs, backups, restore verification and temporary copies
-once each. Check usage during existing reviews and before allocating scratch. While above the cap,
-prioritize verified reductions and defer discretionary allocations that would increase usage.
-Inbox handling and delivery continue.
+once each. Check usage during existing reviews and before allocating scratch. At 8 GB, prioritize
+verified cleanup. Defer discretionary allocations that would exceed the ceiling. Inbox handling
+and delivery continue.
 
 Keep `var/handoffs/` at or below 1 GB across all owners. Use it for compact receipts and
 references to exact revisions, outcomes and durable decisions. Keep design decisions in
@@ -135,8 +135,7 @@ Use `store history-prune` on Coordination Kit 10.10.0 or later to preview eligib
 space without creating files. Pass `--account-path` for each bookkeeping location outside the
 Kit's managed roots, including any existing external backup and restore locations. Check that
 the plan preserves live work, unresolved originals, decisions, holds, runner cursors and current
-deduplication keys. Its staging check is separate from the workspace's 1 GB limit. Apply at a
-verified idle and drained boundary with the same paths,
+deduplication keys. Apply at a verified idle and drained boundary with the same paths,
 `--plan-sha256` from the preview and the existing approval reference. If interrupted, retry the
 exact plan using the same paths. Check the selected journal and keep the compact result.
 
