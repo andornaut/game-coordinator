@@ -1,5 +1,7 @@
 # game-coordinator
 
+[![Source checks](https://github.com/andornaut/game-coordinator/actions/workflows/source.yml/badge.svg)](https://github.com/andornaut/game-coordinator/actions/workflows/source.yml)
+
 Coordination workspace for Ada the Navigator, Archie, Chibi and four shared kits. This repository holds shared configuration, the role catalog and operating documentation.
 
 - [Documentation index](docs/README.md)
