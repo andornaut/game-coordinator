@@ -806,8 +806,12 @@ test("unreadable process details block only a possible owner", (t) => {
   const coordinator = (panes = []) =>
     plan("/repo", registry, options, panes, processes(dir, "/socket"))[0];
 
-  // A process may disappear between reading stat and its command line.
   assert.equal(coordinator().state, "missing");
+
+  // Missing fields alone do not establish that the process exited.
+  symlinkSync("/repo", cwd);
+  assert.match(coordinator().reason, /Cannot read command line.*PID 42/);
+  rmSync(cwd);
 
   // A directory at cmdline causes a read error regardless of the test UID.
   mkdirSync(cmdline);
@@ -833,6 +837,8 @@ test("unreadable process details block only a possible owner", (t) => {
     cmdline,
     ["codex", "resume", "--remote", "unix:///socket", id, ""].join("\0"),
   );
+  assert.match(coordinator().reason, /Cannot read working directory.*PID 42/);
+  rmSync(cwd);
   assert.match(coordinator().reason, /Cannot read working directory.*PID 42/);
   writeFileSync(
     cmdline,

@@ -356,12 +356,19 @@ export function sortWindows(registry, config, slot, tmux = run) {
   }
 }
 
-function processField(read) {
+function processField(path, read) {
   try {
     return read();
   } catch (error) {
-    // A vanished PID differs from a process whose identity cannot be read.
-    return ["ENOENT", "ESRCH"].includes(error.code) ? null : undefined;
+    if (error.code === "ESRCH") return null;
+    if (error.code === "ENOENT") {
+      try {
+        lstatSync(path);
+      } catch (parentError) {
+        if (["ENOENT", "ESRCH"].includes(parentError.code)) return null;
+      }
+    }
+    return undefined;
   }
 }
 
@@ -369,7 +376,7 @@ export function processes(proc = "/proc", socket = controlSocket()) {
   const all = [];
   for (const pid of readdirSync(proc).filter((p) => /^\d+$/.test(p))) {
     const path = `${proc}/${pid}`;
-    const stat = processField(() => readFileSync(`${path}/stat`, "utf8"));
+    const stat = processField(path, () => readFileSync(`${path}/stat`, "utf8"));
     if (stat == null) continue;
     const ppid = Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]);
     const comm = stat.slice(stat.indexOf("(") + 1, stat.lastIndexOf(")"));
@@ -378,9 +385,11 @@ export function processes(proc = "/proc", socket = controlSocket()) {
       all.push(process);
       continue;
     }
-    const cmdline = processField(() => readFileSync(`${path}/cmdline`, "utf8"));
+    const cmdline = processField(path, () =>
+      readFileSync(`${path}/cmdline`, "utf8"),
+    );
     if (cmdline === null) continue;
-    const cwd = processField(() => readlinkSync(`${path}/cwd`));
+    const cwd = processField(path, () => readlinkSync(`${path}/cwd`));
     if (cwd === null) continue;
     const frontend =
       cmdline === undefined
