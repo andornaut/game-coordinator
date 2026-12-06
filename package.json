@@ -13,11 +13,11 @@
     "@andornaut/delivery-kit": "https://github.com/andornaut/delivery-kit/releases/download/v8.9.0/delivery-kit-8.9.0.tgz",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
-    "markdownlint-cli2": "0.24.0",
+    "markdownlint-cli2": "0.24.2",
     "prettier": "^3.9.10"
   },
   "overrides": {
-    "markdownlint-cli2@0.24.0": {
+    "markdownlint-cli2@0.24.2": {
       "markdownlint": "0.42.1",
       "katex": "0.19.1"
     }
