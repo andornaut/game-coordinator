@@ -154,6 +154,9 @@ purposes outside a transaction in the owning record with the path, owner and rem
 
 The owner derives open or closed status from the existing work, message or operation record.
 At handoff closure, record consumption and any continuing dependency on the work item.
+Remove one-off dependency installs and package caches when the check and its current
+consumers finish. The source pin, lockfile and compact check outcome carry forward to
+shipment. An existing shared gate cache follows its own operational lifecycle.
 Once the work is shipped or otherwise closed and the last consumer is done, remove the exact
 attempt directory and any released legacy payloads in place. Close the link with a compact outcome
 in the existing work, message or operation record. Every build input belongs in
