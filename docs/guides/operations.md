@@ -8,18 +8,18 @@ The [development and delivery policy](../design/game-policies.md#development-and
 
 1. Art and Gameplay hand Tech an exact branch and commit. Tech reviews it and merges it into the game's local `main` once its tests pass. Kit owners integrate their approved work the same way. The integrating owner handles [task branch cleanup](#task-branch-cleanup) as part of landing.
 2. Each game uses at most one resident delivery-kit runner. Hourly departures follow the America/Toronto schedule of Ada the Navigator at :00, Archie at :10 and Chibi at :20. The operational owner can submit a user-authorized ad hoc departure to the same runner. Each game's delivery control enables or pauses both kinds of departure.
-3. A departure captures local `main`, runs its full gate in an isolated container, pushes that exact commit by fast-forward, watches required CI, and deploys the gated build when CI passes. When the range changes only paths under `docs/` and the runner has no pending deployment, it skips the gate and deployment and still pushes the exact commit and watches required CI.
+3. A departure captures local `main`, runs its full gate in an isolated container and pushes that exact commit by fast-forward. GitHub Actions builds the admitted commit and deploys its artifact to Cloudflare after the required checks pass. The runner tracks CI and deployment for that same commit. When the range changes only paths under `docs/` and the runner has no pending deployment, it skips the gate and deployment, pushes the exact commit and watches required CI.
 4. Failures are fixed forward with a new change on `main`. Failed trees are never retried unchanged, and nothing is reverted.
 
 ### Delivery control
 
-game-coordinator sets the desired state using the configured game `ID`, a `STATE` of `enabled` or `paused`, and a non-empty reason.
+The registry-bound bus owner with the app's `delivery:operate` permission sets its desired state. Use the configured app ID, the owner's exact role key, `enabled` or `paused` and a non-empty reason. The game-coordinator coordinates [authority transfers](#sessions-and-handoffs).
 
 ```bash
 COORDINATOR_ROOT="$(pwd -P)"
 DK="$COORDINATOR_ROOT/node_modules/@andornaut/delivery-kit/dist/cli.js"
 node "$DK" --root "$COORDINATOR_ROOT" control --app ID --state STATE \
-  --reason 'TEXT' --requester game-coordinator
+  --reason 'TEXT' --requester OWNER_ROLE
 node "$DK" --root "$COORDINATOR_ROOT" status --app ID
 ```
 
@@ -47,7 +47,7 @@ Use `@andornaut/coordination-kit/build/registry` for registry SDK imports. The `
 
 Every message is committed to the selected coordination store before any native wake. This workspace uses the file authority under `.coordination-kit/coordination/`. `msg send` is the only payload path for role-to-role coordination. Native session messages and channel notifications carry only the wake `N new messages for ROLE: run coordination-kit inbox`.
 
-The registry fence resolves the caller's native conversation ID (`CLAUDE_CODE_SESSION_ID`, `CODEX_THREAD_ID` or `--native-id ID`) to the effective role binding. `harness select` rotates that binding. An unbound sender can queue a message to a registered role. The recipient preserves the original, asks the user for a decision on that message and records the prompt and reply with [`msg decide`](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/store.md#unverified-originals). Parents record messages and decisions in their own session. Verified Codex children can perform [documented linked work operations](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/store.md#codex-workers) from their own conversations. `--worker NAME` is an unverified label.
+The registry fence resolves the caller's native conversation ID (`CLAUDE_CODE_SESSION_ID`, `CODEX_THREAD_ID` or `--native-id ID`) to the effective role binding. `harness select` rotates that binding. An unbound sender can queue a message to a registered role. The recipient preserves the original, asks the user for a decision on that message and records the prompt and reply with [`msg decide`](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/store.md#unverified-originals). Parents record messages and decisions in their own session. Verified Codex children can perform [documented linked work operations](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/store.md#codex-workers) from their own conversations. `--worker NAME` is an unverified label.
 
 Use the shared CLI and root prefix shown below with these arguments.
 
@@ -63,7 +63,7 @@ Use the shared CLI and root prefix shown below with these arguments.
 | History   | `msg history [--role ROLE] [--since ISO_TIMESTAMP] [--limit N] [--include-body]`                           | Read message events in order. Original bodies use the same visibility rules as exact lookup.                                                         |
 | Diagnose  | `harness doctor --role ROLE`                                                                               | Inspect the selected role's harness capabilities, including the Claude channel command and loaded version.                                           |
 
-The recipient collects an original through `inbox` or with its own authenticated exact close or retention. Exact collection leaves other unread originals and their wakes intact. A wake leaves message state unchanged. Use [the transfer contract](https://github.com/andornaut/coordination-kit/blob/v10.8.5/docs/reference/store.md#transferring-an-unresolved-message) for required target links and cross-role acceptance.
+The recipient collects an original through `inbox` or with its own authenticated exact close or retention. Exact collection leaves other unread originals and their wakes intact. A wake leaves message state unchanged. Use [the transfer contract](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/store.md#transferring-an-unresolved-message) for required target links and cross-role acceptance.
 
 Pull your inbox at startup, on a wake and at each safe work boundary. After an ambiguous send, look up the original ID before retrying. A guarded wake leaves the original for the recipient’s next safe pull. Escalate repeated delays by original ID and owner.
 
@@ -88,7 +88,7 @@ delivery-kit delivers game-coordinator's review once per hour at :30 in America/
 
 - The review records durable questions and each owner's latest answer reference without answer text. Keep these separate from local markers and exact native prompt visibility. Codex history and coarse state can leave the live prompt unknown. Verify the exact prompt with its owner or report the missing evidence and preserve its guard.
 - Check worker lineage under the actual parent. The slot's verified observations, previously verified observations and persisted archive-read progress describe different coverage. Report partial lineage, unavailable worker queues and refused acknowledgments under their owning parent, with a reason and next boundary.
-- Report a newly observed failure separately from failures already reported in earlier slots. The [review reference](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/review.md) defines the recorded fields and observation limits.
+- Report a newly observed failure separately from failures already reported in earlier slots. The [review reference](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/review.md) defines the recorded fields and observation limits.
 
 ### Review pass
 
@@ -97,7 +97,7 @@ delivery-kit delivers game-coordinator's review once per hour at :30 in America/
 3. Use the existing owner pull or handoff for unread, unconfirmed or ambiguous cases. Send new confirmed unblockers with `msg send --intent unblock`. Existing wake deduplication and recipient guards apply. Reconcile ambiguity before any retry and preserve guarded originals.
 4. Surface pending user decisions through their owning session's structured prompt. Preserve unanswered questions, source holds and independent work. Never answer or cancel another owner's question, interrupt or restart its turn, or treat silence as a decision. Route release failures and cross-role dependencies to the role that can resolve them.
 5. Escalate items unhandled or repeatedly deferred across two scheduled slots in one packet per owner. Include each exact ID, blocker and next action. The existing review routes overdue retained dependencies once per original, owner and required action. Reuse that packet while those facts are unchanged. Ask owners to close finished or stalled jobs after preserving diagnostics. Retain protected live resources and unresolved ownership.
-6. Close the review notice in the same pass once its exact dispositions are stored. Carry unresolved work on the underlying original or its verified successor. Use the existing [communication rules](../design/game-policies.md#communication) to close completed handoffs without waiting for their downstream work.
+6. Once exact dispositions are stored, close the review notice in the same pass with `msg done REVIEW_ID --evidence DISPOSITIONS_REF`. Carry unresolved work and visibility limits in the disposition record and on the underlying original or its verified successor.
 7. Finish each pass with exact counts of messages inspected, handled and superseded, plus unavailable scopes. Report unread messages, delivered messages awaiting disposition and retained messages separately. Identify each remaining item's owner, reason and next boundary. Record new arrivals at safe boundaries so they are included or explicitly retained for the next pass. Claim a fully drained backlog only when no open messages remain and visibility is complete.
 
 Use the existing hourly :30 reviews without adding timers or teams. Preserve handoff and activation guards when communicating with held owners.
@@ -272,9 +272,9 @@ See [where state lives](../design/architecture.md#where-state-lives) for runtime
 
 ### Source checks
 
-Run `make check` or `make lint` for ShellCheck, Markdown lint, the role catalog drift check and the
-role and session tests in isolated stock containers. Dependencies install in the temporary working
-copy with lifecycle scripts disabled. CI uses the same stock images and
-native tools. `npm run lint` runs lint. `npm run check` also runs `npm test` and requires the same
-test isolation.
-Husky runs ordinary lint-staged on the host with serial native Prettier tasks.
+Run `make check` locally and in CI for ShellCheck, Markdown lint, role catalog
+drift and the role and session tests.
+
+The Node container installs dependencies from the lockfile in a temporary
+working copy with lifecycle scripts disabled. It runs Markdownlint and `npm test`
+using that installation. Husky runs lint-staged with Prettier on the host.
