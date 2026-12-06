@@ -795,6 +795,52 @@ test("process snapshot follows exact argv identity and CWD only", (t) => {
   assert.deepEqual(processes(dir, "/socket"), [frontend, { pid: 43, ppid: 1 }]);
 });
 
+test("unreadable process details block only a possible owner", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "session-proc-partial-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const processDir = join(dir, "42");
+  const cmdline = join(processDir, "cmdline");
+  const cwd = join(processDir, "cwd");
+  mkdirSync(processDir);
+  writeFileSync(join(processDir, "stat"), "42 (codex) S 41 0");
+  const coordinator = (panes = []) =>
+    plan("/repo", registry, options, panes, processes(dir, "/socket"))[0];
+
+  // A process may disappear between reading stat and its command line.
+  assert.equal(coordinator().state, "missing");
+
+  // A directory at cmdline causes a read error regardless of the test UID.
+  mkdirSync(cmdline);
+  symlinkSync("/unrelated", cwd);
+  assert.equal(coordinator().state, "missing");
+  rmSync(cwd);
+  symlinkSync("/repo", cwd);
+  assert.match(coordinator().reason, /Cannot read command line.*PID 42/);
+
+  // The matching pane supplies evidence when neither process field is readable.
+  rmSync(cwd);
+  writeFileSync(cwd, "");
+  assert.equal(coordinator().state, "missing");
+  const panes = inspectPanes(
+    processes(dir, "/socket"),
+    () =>
+      `%1\tcodex-games\tgame-coordinator\t0\t41\tgame-coordinator\tcodex\t${id}\tcodex`,
+  );
+  assert.equal(coordinator(panes).state, "blocked");
+
+  rmSync(cmdline, { recursive: true });
+  writeFileSync(
+    cmdline,
+    ["codex", "resume", "--remote", "unix:///socket", id, ""].join("\0"),
+  );
+  assert.match(coordinator().reason, /Cannot read working directory.*PID 42/);
+  writeFileSync(
+    cmdline,
+    ["codex", "resume", "--remote", "unix:///socket", target, ""].join("\0"),
+  );
+  assert.equal(coordinator().state, "missing");
+});
+
 test("resident socket status does not inherit helper environment or expose other values", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "session-env-"));
   t.after(() => rmSync(dir, { recursive: true }));

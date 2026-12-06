@@ -356,30 +356,41 @@ export function sortWindows(registry, config, slot, tmux = run) {
   }
 }
 
+function processField(read) {
+  try {
+    return read();
+  } catch (error) {
+    // A vanished PID differs from a process whose identity cannot be read.
+    return ["ENOENT", "ESRCH"].includes(error.code) ? null : undefined;
+  }
+}
+
 export function processes(proc = "/proc", socket = controlSocket()) {
   const all = [];
   for (const pid of readdirSync(proc).filter((p) => /^\d+$/.test(p))) {
-    try {
-      const stat = readFileSync(`${proc}/${pid}/stat`, "utf8");
-      const ppid = Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]);
-      const comm = stat.slice(stat.indexOf("(") + 1, stat.lastIndexOf(")"));
-      if (!["codex", "claude"].includes(comm)) {
-        all.push({ pid: Number(pid), ppid });
-        continue;
-      }
-      const argv = readFileSync(`${proc}/${pid}/cmdline`)
-        .toString()
-        .split("\0")
-        .filter(Boolean);
-      all.push({
-        pid: Number(pid),
-        ppid,
-        ...identity(socket, argv),
-        cwd: readlinkSync(`${proc}/${pid}/cwd`),
-      });
-    } catch {
-      /* Processes may exit during a snapshot. */
+    const path = `${proc}/${pid}`;
+    const stat = processField(() => readFileSync(`${path}/stat`, "utf8"));
+    if (stat == null) continue;
+    const ppid = Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]);
+    const comm = stat.slice(stat.indexOf("(") + 1, stat.lastIndexOf(")"));
+    const process = { pid: Number(pid), ppid };
+    if (!["codex", "claude"].includes(comm)) {
+      all.push(process);
+      continue;
     }
+    const cmdline = processField(() => readFileSync(`${path}/cmdline`, "utf8"));
+    if (cmdline === null) continue;
+    const cwd = processField(() => readlinkSync(`${path}/cwd`));
+    if (cwd === null) continue;
+    const frontend =
+      cmdline === undefined
+        ? { harness: comm, unreadable: "command line" }
+        : identity(socket, cmdline.split("\0").filter(Boolean));
+    all.push({
+      ...process,
+      ...frontend,
+      ...(cwd === undefined ? { unreadable: "working directory" } : { cwd }),
+    });
   }
   return all;
 }

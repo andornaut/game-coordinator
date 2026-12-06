@@ -137,7 +137,21 @@ export function plan(root, registry, options, panes, processes) {
     let state = "missing";
     let reason;
     const live = relevant.filter((p) => !p.dead);
-    if (relevant.length > 1 || owners.length > 1) {
+    const unreadableOwner = processes.find(
+      (p) =>
+        p.unreadable &&
+        p.harness === harness &&
+        (p.id === id ||
+          (!p.id &&
+            (p.cwd === cwd ||
+              live.some((pane) =>
+                pane.frontends.some((frontend) => frontend.pid === p.pid),
+              )))),
+    );
+    if (unreadableOwner) {
+      state = "blocked";
+      reason = `Cannot read ${unreadableOwner.unreadable} for possible owner PID ${unreadableOwner.pid}`;
+    } else if (relevant.length > 1 || owners.length > 1) {
       state = "blocked";
       reason = "Multiple candidate panes or frontend processes";
     } else if (
