@@ -17,7 +17,7 @@ Status: `ck handoff show [--id ID]`, `dk G status --game G`.
 2. `ck msg send` each in-scope role this checklist. Each role completes it, then runs `ck handoff ready`, which sets its role hold:
    - approved work integrated into `main`; unfinished work on a named branch (record name and SHA), never discarded; parent-owned workers merged and removed, or parked by branch and SHA;
    - kits: never stop mid-release (tag, assets, verification and tag CI all done, or nothing pushed); record the last tag and SHA and any candidate (SHA, archive sha256);
-   - promote only inputs the target needs for an active work ID or another verified current purpose, with the owner and next boundary recorded; apply the [coordination storage rule](../../docs/guides/operations.md#coordination-storage);
+   - link each required input to its exact accessible revision, published digest, or evidence record. Transfer a payload only when the target cannot use a reference and has a verified current need. Record the owner and next boundary under the [coordination storage rule](../../docs/guides/operations.md#coordination-storage);
    - record consumer adoption waits and who owes what;
    - close or retain inbox items; record unanswered questions with `ck question open` and holds with `ck hold set`; preserve each pending question's exact text, options, recommendation and durable reference so the new owner can re-prompt in its new conversation;
    - release containers, workers and scratch; list operator-only leftovers with their command;

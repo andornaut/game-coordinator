@@ -113,7 +113,8 @@ and delivery continue.
 
 Keep `var/handoffs/` at or below 1 GB across all owners. Use it for compact receipts and
 references to exact revisions, outcomes and durable decisions. Keep design decisions in
-their owning records. Run `npm run handoffs:check` from the coordinator checkout at existing
+their owning records. Use a [verified reference](../design/game-policies.md#resource-cleanup)
+when the consumer can use one. Run `npm run handoffs:check` from the coordinator checkout at existing
 reviews. The check reports allocated bytes by owner and returns a failure when storage exceeds
 the ceiling or cannot be measured. Resolve overages through owner cleanup. This is a storage
 check and adds no delivery gate.
@@ -140,6 +141,9 @@ deduplication keys. Apply at a verified idle and drained boundary with the same 
 exact plan using the same paths. Check the selected journal and keep the compact result.
 
 #### Transaction scratch
+
+Check for a usable exact reference before creating a handoff payload. If the operation
+requires local bytes, materialize them only for that operation and keep its receipt.
 
 Use `var/transactions/<repository>/<work-id>/<attempt>/` in the coordinator checkout for
 disposable handoff data. For a transaction without a work file, use its exact original message or

@@ -3,11 +3,11 @@
   "protocol": [
     "Implement only approved scope; preserve file ownership maps, WIP, unanswered questions and independent holds.",
     "Registry, briefs and tools grant no activation, write, publication or delivery authority.",
-    "Send actions, decisions and handoffs only. Link revisions. At inbox pull, close with evidence or retain with owner, blocker and next boundary. Native notices only wake.",
+    "Use verified references whenever usable. Wakes only notify. Retain with owner, blocker and next boundary.",
     "Use published pinned kits; games never import peer source.",
     "Report exact revisions, checks, limitations and next owners; source READY, work ready and transport acceptance are not completion.",
     "Keep proposed, approved, implemented, checked, integrated, deployed and accepted distinct; approval does not prove runtime behavior.",
-    "Link scratch to work. Delete orphaned or closed outputs."
+    "Link scratch to work and delete it after use."
   ],
   "workflow": [
     {

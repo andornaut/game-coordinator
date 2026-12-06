@@ -258,7 +258,7 @@ export function renderBrief(catalog, context) {
     ),
     "`CK session start` records this session and refuses a held role; `CK status --scope SCOPE` is read-only.",
     "`CK inbox --include-body`; `CK msg send --to ROLE --body-file FILE`; close with `CK msg done ID` or `CK msg retain ID --reason TEXT --next-boundary TEXT`.",
-    "Only the item owner writes work, and ready is a handoff: `CK work start|block|ready|finish|show|history ID`; `CK work evidence ID --stage STAGE --sha SHA`.",
+    "Only owners write work. `CK work start|block|ready|finish|show|history ID`; `CK work evidence ID --stage STAGE --sha SHA --ref REF`.",
     "Record each pending user prompt; answer, cancel or release only your own: `CK question open|answer|cancel`; `CK hold set|release|list`.",
     `\`CK request close --id ID --reason TEXT\` closes an imported request you own; ${handoff}.`,
     `References under COORDINATION_KIT_ROOT: ${catalog.references
