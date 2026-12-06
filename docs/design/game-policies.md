@@ -220,6 +220,8 @@ Apply these rules to existing dialogue surfaces where the relevant controls and 
 
 Use consistent settings structure, labels, state text and help across games. Labels name the setting. Use Shown/Hidden for applicable non-toggle state text. Help is stable, declarative text describing the actual effect, rather than changing instructions for the next click. Include only settings the game supports; consistency does not authorize inventing toggles.
 
+**Copy diagnostics** copies silently on success. If clipboard access fails, offer the existing manual copy field.
+
 Put the **FPS counter** toggle at the top of the right column in Settings, inline and aligned with the other settings. In a two-column layout, use the existing top-right position, swapping settings if needed. Keep it as a device preference that defaults to Off and operates independently of the save. The FPS readout stays in its existing bottom-right position, with its existing parent, rotation, safe-area inset and layering over the game and letterbox bars.
 
 In Archie, **FPS counter** is the last option in the Settings list. Align its label with the other labels on the left and keep its switch and state label on the right. The readout stays bottom-right.
