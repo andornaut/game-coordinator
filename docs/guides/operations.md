@@ -111,7 +111,7 @@ retain only compact dispositions and evidence with current consumers. If a discr
 would exceed 10 GB, defer that operation and record the largest remaining owner paths. Inbox handling
 and delivery continue.
 
-Keep `var/handoffs/` at or below 1 GB across all owners. Use it for compact receipts and
+Keep `var/handoffs/` at or below 500 MB across all owners. Use it for compact receipts and
 references to exact revisions, outcomes and durable decisions. Keep design decisions in
 their owning records. Run `npm run handoffs:check` from the coordinator checkout at existing
 reviews. The check reports allocated bytes by owner and returns a failure when storage exceeds
