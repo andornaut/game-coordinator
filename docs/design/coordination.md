@@ -24,3 +24,4 @@ The role catalog, startup orientation, shared tooling adoption and the work prot
 | gc-0050 | Retain coordination messages by purpose                                | [gc-0050.md](../work/gc-0050.md) |
 | gc-0051 | Associate coordination payloads and remove obsolete copies             | [gc-0051.md](../work/gc-0051.md) |
 | gc-0052 | Retain one deployable build until delivery finishes                    | [gc-0052.md](../work/gc-0052.md) |
+| gc-0053 | Deploy the checked GitHub build to Cloudflare                          | [gc-0053.md](../work/gc-0053.md) |
