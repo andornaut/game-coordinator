@@ -226,7 +226,7 @@ In Archie, **FPS counter** is the last option in the Settings list. Align its la
 
 ### Installs
 
-Present one visible, accessible **Install** button immediately to the left of the centered **Back** button in the Settings footer. Keep Back centered whether Install is visible or hidden. Use the standard Install size, secondary style and existing decorative down-arrow-to-tray icon. Keep the footer visible on initial load at supported phone sizes without scrolling. Apply the existing eligibility rules and hide Install in the installed game. Preserve input behavior and focus return. On activation, open the existing native install prompt or show the browser-specific steps. Omit duplicate captions and standing help.
+When **Install** is available, center the Settings footer buttons as one group with a 16 px gap. Place secondary **Install** on the left and primary **Back** on the right. Center Back alone when Install is hidden. Use the standard Install size and existing decorative down-arrow-to-tray icon. Keep the footer visible on initial load at supported phone sizes without scrolling. Apply the existing eligibility rules and hide Install in the installed game. Preserve input behavior and focus return. On activation, open the existing native install prompt or show the browser-specific steps. Omit duplicate captions and standing help.
 
 Every game follows one install model through the shared game-kit loader:
 
