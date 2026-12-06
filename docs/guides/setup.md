@@ -17,9 +17,22 @@ coordinator by using the following config, then register games and kits as they 
   "timezone": "America/Toronto",
   "wakeMinutes": [],
   "appStateRoot": "var",
-  "games": {},
+  "appStateDir": "games",
+  "apps": {},
   "kits": {},
-  "sharedRoles": ["game-coordinator"]
+  "sharedRoles": ["game-coordinator"],
+  "permissions": {
+    "game-coordinator": {
+      "workspace": [
+        "registry:manage",
+        "handoff:manage",
+        "store:maintain",
+        "messages:read-all",
+        "policy:manage"
+      ],
+      "apps": {}
+    }
+  }
 }
 ```
 
@@ -156,18 +169,22 @@ location, pins, roles and approvals.
 4. Validate the full layout from the coordinator checkout. Run the scoped role plan and
    generate each role's held brief. Its reported artifact belongs in the corresponding initial
    HOLD request. Verify actual replies and effective harness capability. Initialize desired
-   delivery control as paused and inspect status before requesting runner startup.
+   delivery control as paused from the active registered Tech session before requesting runner startup.
 
-For example, add this object as `games.example-game` in the coordinator's `coordination-kit.json`.
+For example, add this object as `apps.example-game` in the coordinator's `coordination-kit.json`.
 The sibling checkout uses the same game ID in registration and Delivery Kit commands.
 
 ```json
 {
   "name": "Example Game",
   "path": "../example-game",
-  "roles": ["art", "gameplay", "tech"]
+  "roles": ["example-game/art", "example-game/gameplay", "example-game/tech"]
 }
 ```
+
+Under `permissions`, give the registered bus owner `delivery:operate`,
+`review:deliver` and `events:ingest` for this app. Use its exact role key and
+leave workspace grants empty for that role.
 
 ```bash
 GAME_ID=example-game
@@ -176,9 +193,15 @@ node scripts/sessions.mjs plan --role "$GAME_ID/art" \
   --role "$GAME_ID/gameplay" --role "$GAME_ID/tech"
 node scripts/sessions.mjs brief --role "$GAME_ID/art" \
   --role "$GAME_ID/gameplay" --role "$GAME_ID/tech" --held
-node "$DK" --root "$COORDINATOR_ROOT" control --app "$GAME_ID" --state paused \
-  --reason 'Approved initial pause' --requester game-coordinator
 node "$DK" --root "$COORDINATOR_ROOT" status --app "$GAME_ID"
+```
+
+After the approved Tech activation and before runner startup, have that
+registry-bound Tech session initialize paused delivery under its own role key.
+
+```bash
+node "$DK" --root "$COORDINATOR_ROOT" control --app "$GAME_ID" --state paused \
+  --reason 'Approved initial pause' --requester "$GAME_ID/tech"
 ```
 
 If a registered frontend needs to start for held preparation, use the exact roles with
