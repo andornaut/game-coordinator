@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := check
 
-NODE_IMAGE := node:24.22.2
+NODE_IMAGE := node:24.23.0
 SHELLCHECK_IMAGE := koalaman/shellcheck:v0.11.0
 
 export NODE_IMAGE SHELLCHECK_IMAGE
