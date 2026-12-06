@@ -47,7 +47,7 @@ Use `@andornaut/coordination-kit/build/registry` for registry SDK imports. The `
 
 Every message is committed to the selected coordination store before any native wake. This workspace uses the file authority under `.coordination-kit/coordination/`. `msg send` is the only payload path for role-to-role coordination. Native session messages and channel notifications carry only the wake `N new messages for ROLE: run coordination-kit inbox`.
 
-The registry fence resolves the caller's native conversation ID (`CLAUDE_CODE_SESSION_ID`, `CODEX_THREAD_ID` or `--native-id ID`) to the effective role binding. `harness select` rotates that binding. An unbound sender can queue a message to a registered role. The recipient preserves the original, asks the user for a decision on that message and records the prompt and reply with [`msg decide`](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/store.md#unverified-originals). Parents record messages and decisions in their own session. Verified Codex children can perform [documented linked work operations](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/store.md#codex-workers) from their own conversations. `--worker NAME` is an unverified label.
+The registry fence resolves the caller's native conversation ID (`CLAUDE_CODE_SESSION_ID`, `CODEX_THREAD_ID` or `--native-id ID`) to the effective role binding. `harness select` rotates that binding. An unbound sender can queue a message to a registered role. The recipient preserves the original, asks the user for a decision on that message and records the prompt and reply with [`msg decide`](https://github.com/andornaut/coordination-kit/blob/v10.15.1/docs/reference/store.md#unverified-originals). Parents record messages and decisions in their own session. Verified Codex children can perform [documented linked work operations](https://github.com/andornaut/coordination-kit/blob/v10.15.1/docs/reference/store.md#codex-workers) from their own conversations. `--worker NAME` is an unverified label.
 
 Use the shared CLI and root prefix shown below with these arguments.
 
@@ -63,7 +63,7 @@ Use the shared CLI and root prefix shown below with these arguments.
 | History   | `msg history [--role ROLE] [--since ISO_TIMESTAMP] [--limit N] [--include-body]`                           | Read message events in order. Original bodies use the same visibility rules as exact lookup.                                                         |
 | Diagnose  | `harness doctor --role ROLE`                                                                               | Inspect the selected role's harness capabilities, including the Claude channel command and loaded version.                                           |
 
-The recipient collects an original through `inbox` or with its own authenticated exact close or retention. Exact collection leaves other unread originals and their wakes intact. A wake leaves message state unchanged. Use [the transfer contract](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/store.md#transferring-an-unresolved-message) for required target links and cross-role acceptance.
+The recipient collects an original through `inbox` or with its own authenticated exact close or retention. Exact collection leaves other unread originals and their wakes intact. A wake leaves message state unchanged. Use [the transfer contract](https://github.com/andornaut/coordination-kit/blob/v10.15.1/docs/reference/store.md#transferring-an-unresolved-message) for required target links and cross-role acceptance.
 
 Pull your inbox at startup, on a wake and at each safe work boundary. After an ambiguous send, look up the original ID before retrying. A guarded wake leaves the original for the recipient’s next safe pull. Escalate repeated delays by original ID and owner.
 
@@ -88,7 +88,7 @@ delivery-kit delivers game-coordinator's review once per hour at :30 in America/
 
 - The review records durable questions and each owner's latest answer reference without answer text. Keep these separate from local markers and exact native prompt visibility. Codex history and coarse state can leave the live prompt unknown. Verify the exact prompt with its owner or report the missing evidence and preserve its guard.
 - Check worker lineage under the actual parent. The slot's verified observations, previously verified observations and persisted archive-read progress describe different coverage. Report partial lineage, unavailable worker queues and refused acknowledgments under their owning parent, with a reason and next boundary.
-- Report a newly observed failure separately from failures already reported in earlier slots. The [review reference](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/review.md) defines the recorded fields and observation limits.
+- Report a newly observed failure separately from failures already reported in earlier slots. The [review reference](https://github.com/andornaut/coordination-kit/blob/v10.15.1/docs/reference/review.md) defines the recorded fields and observation limits.
 
 ### Review pass
 

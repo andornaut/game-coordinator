@@ -71,8 +71,8 @@ parentage. Reconcile ambiguous creation before retrying. The session helper resu
 IDs. Verify the managed Codex control socket or effective Claude Remote Control separately.
 
 Use the Coordination Kit registry SDK with a draft following the installed
-[registry schema](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/registry.md).
-See the [minimal registry seed](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/configuration.md#registry-seed-example).
+[registry schema](https://github.com/andornaut/coordination-kit/blob/v10.15.1/docs/reference/registry.md).
+See the [minimal registry seed](https://github.com/andornaut/coordination-kit/blob/v10.15.1/docs/reference/configuration.md#registry-seed-example).
 Use the verified coordinator project ID for `host.nativeProjectId` and set `host.root` to
 `"."`. Give each role its verified native conversation binding and worktree path relative
 to game-coordinator. Use `held` ownership and phase for roles awaiting activation, a
@@ -97,7 +97,7 @@ JS
 
 Configure scheduled reviews once you have a registered host game and an approved review
 minute in `coordination-kit.json`. Use ignored `.coordination-kit/route.json` and the
-[schema-2 route contract](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/review.md#review-route).
+[schema-2 route contract](https://github.com/andornaut/coordination-kit/blob/v10.15.1/docs/reference/review.md#review-route).
 The host game's committed `reports.recipient` selects `game-coordinator`. This example
 uses the game added in the next section.
 
@@ -139,7 +139,7 @@ receipt in the primary checkout. An optional `.coordination-kit/work-protocol.js
 location for wake and channel files and artifacts. Preserve the existing journal, receipt,
 state-root pointer, and independent backups when recovering a workspace.
 
-See the [store layout](https://github.com/andornaut/coordination-kit/blob/v10.15.0/docs/reference/store.md#location-and-settings)
+See the [store layout](https://github.com/andornaut/coordination-kit/blob/v10.15.1/docs/reference/store.md#location-and-settings)
 and the [upgrade guide](https://github.com/andornaut/coordination-kit/blob/v8.0.0/docs/guides/upgrading.md#coordination-kit-80)
 for a workspace that reports `file-authority-legacy-state`.
 
