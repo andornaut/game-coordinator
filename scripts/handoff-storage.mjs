@@ -3,7 +3,7 @@ import { lstatSync } from "node:fs";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const limitBytes = 500_000_000;
+const limitBytes = 1_000_000_000;
 const root = fileURLToPath(new URL("../var/handoffs", import.meta.url));
 
 function storageRows() {
