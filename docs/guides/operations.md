@@ -220,7 +220,25 @@ If quota prevents activation, leave explicitly prepared targets idle and keep ro
 
 - Test suites and harnesses run in isolated containers, with only the project checkout and scratch writable. Preserve per-job CPU, memory and worker caps.
 - Tooling runs through a CLI or an imported Node module. Shell is limited to thin build wrappers, and there is no Python.
-- Each repository keeps role worktrees in an ignored `.worktrees/` directory.
+- Follow the shared [worktree location policy](../design/game-policies.md#worktree-location)
+  for role and task checkouts on both harnesses.
+
+### Start a task in a worktree
+
+From the owning repository's main checkout, create the worker branch from the
+approved base and give the worker the explicit checkout path.
+
+```sh
+git worktree add -b worker/task-name .worktrees/task-name main
+```
+
+For an interactive worker, start Claude Code or Codex in that directory as a
+local session. Claude Code's `--worktree` and Codex's desktop Worktree mode
+create harness-managed checkouts under their own worktree roots.
+
+Legacy checkouts can be relocated with `git worktree move` after the owner
+releases the old path. A session path, pending handoff, process, mount or
+unresolved hold can keep the checkout at its original location.
 
 ### Task branch cleanup
 

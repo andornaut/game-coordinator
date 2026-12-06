@@ -367,6 +367,19 @@ Check affected states, views and sizes, including visible pixel geometry and occ
 
 Art review adds no delivery hold; the fix-forward policy remains in force.
 
+## Worktree location
+
+Create role and task worktrees under the owning repository's ignored
+`.worktrees/` directory on both harnesses. Create new linked checkouts with
+`git worktree add` at an explicit path and run the worker in that checkout.
+Registered role sessions keep their existing launch directory and use the
+worktree recorded for their role.
+
+When moving a legacy worktree, the owner verifies that the checkout has no
+current users and that its branch, edits, holds and resume information will
+survive the move. Use Git to move the checkout and verify its registration at
+the new path before updating any worktree references.
+
 ## Resource cleanup
 
 - Use a reference whenever the consumer can resolve the exact bytes or record for the required lifetime. Use the repository and commit with the path, the published asset and its digest, or the existing authoritative evidence or decision ID. Verify the match and consumer access before using the reference to release a copy. A path into scratch or a Git object without durable custody is insufficient.
