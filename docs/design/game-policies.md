@@ -56,7 +56,7 @@ Classify messages by what the recipient needs to do. A status note that requests
 
 Preserve unresolved questions, holds, unverified originals and ambiguous delivery. After queues drain and routine compaction runs, the target is zero message bodies without a live dependency. Keep only the metadata needed to resolve an ID or deduplicate a retry. The [retention rollout](../work/gc-0050.md) tracks store enforcement and the transition from the existing history policy.
 
-Routine cleanup keeps a compact receipt and discards eligible closed metadata without making a backup or restore. Use a qualified, copy-free compaction path under standing approval. See the [10 GB bookkeeping budget and operator procedure](../guides/operations.md#coordination-storage).
+Routine cleanup keeps a compact receipt and discards eligible closed metadata without making a backup or restore. Use a qualified, copy-free compaction path under standing approval. See the [1 GB total storage limit and operator procedure](../guides/operations.md#coordination-storage).
 
 ## Session startup
 

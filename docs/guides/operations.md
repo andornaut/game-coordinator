@@ -104,12 +104,11 @@ Use the existing hourly :30 reviews without adding timers or teams. Preserve han
 
 ### Coordination storage
 
-Keep coordination bookkeeping below 10 GB of allocated disk space across the local journal, shared
-state root, runner bookkeeping, handoff evidence and any temporary copies. Check usage during
-existing reviews and before allocating scratch. At 8 GB, delete eligible generated copies and
-retain only compact dispositions and evidence with current consumers. If a discretionary operation
-would exceed 10 GB, defer that operation and record the largest remaining owner paths. Inbox handling
-and delivery continue.
+Cap total coordination storage at 1 GB (1,000,000,000 allocated bytes). Count the local journal,
+shared state, runner bookkeeping, handoffs, backups, restore verification and temporary copies
+once each. Check usage during existing reviews and before allocating scratch. While above the cap,
+prioritize verified reductions and defer discretionary allocations that would increase usage.
+Inbox handling and delivery continue.
 
 Keep `var/handoffs/` at or below 1 GB across all owners. Use it for compact receipts and
 references to exact revisions, outcomes and durable decisions. Keep design decisions in
@@ -132,11 +131,12 @@ records. A folder name or historical reference alone is insufficient. Verify any
 owner. Remove closed derived payloads and unassociated files with no verified current use, including
 copies under old handoff names. Preserve unique unshipped work, unresolved questions and active holds.
 
-Use `store history-prune` on Coordination Kit 10.10.0 to preview eligibility and peak allocated
+Use `store history-prune` on Coordination Kit 10.10.0 or later to preview eligibility and peak allocated
 space without creating files. Pass `--account-path` for each bookkeeping location outside the
 Kit's managed roots, including any existing external backup and restore locations. Check that
 the plan preserves live work, unresolved originals, decisions, holds, runner cursors and current
-deduplication keys. Apply at a verified idle and drained boundary with the same paths,
+deduplication keys. Its staging check is separate from the workspace's 1 GB limit. Apply at a
+verified idle and drained boundary with the same paths,
 `--plan-sha256` from the preview and the existing approval reference. If interrupted, retry the
 exact plan using the same paths. Check the selected journal and keep the compact result.
 
