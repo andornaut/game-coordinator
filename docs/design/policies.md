@@ -44,3 +44,4 @@ Shared product and development rules that apply to every game. The canonical tex
 | gc-0056 | Standardize game form rows and spacing                        | [gc-0056.md](../work/gc-0056.md) |
 | gc-0057 | Share visible divider clearance across views                  | [gc-0057.md](../work/gc-0057.md) |
 | gc-0058 | Explain where the FPS counter appears                         | [gc-0058.md](../work/gc-0058.md) |
+| gc-0059 | Size vertical action stacks to the widest label               | [gc-0059.md](../work/gc-0059.md) |
