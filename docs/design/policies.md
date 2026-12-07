@@ -41,3 +41,4 @@ Shared product and development rules that apply to every game. The canonical tex
 | gc-0047 | Record answers before a pending question guards wakes         | [gc-0047.md](../work/gc-0047.md) |
 | gc-0048 | Align paging buttons to the footer edges                      | [gc-0048.md](../work/gc-0048.md) |
 | gc-0055 | Align icons, descriptions and toggle state labels             | [gc-0055.md](../work/gc-0055.md) |
+| gc-0056 | Standardize game form rows and spacing                        | [gc-0056.md](../work/gc-0056.md) |
