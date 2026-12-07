@@ -45,3 +45,4 @@ Shared product and development rules that apply to every game. The canonical tex
 | gc-0057 | Share visible divider clearance across views                  | [gc-0057.md](../work/gc-0057.md) |
 | gc-0058 | Explain where the FPS counter appears                         | [gc-0058.md](../work/gc-0058.md) |
 | gc-0059 | Size vertical action stacks to the widest label               | [gc-0059.md](../work/gc-0059.md) |
+| gc-0060 | Use one primary action per screen context                     | [gc-0060.md](../work/gc-0060.md) |
