@@ -43,3 +43,4 @@ Shared product and development rules that apply to every game. The canonical tex
 | gc-0055 | Align icons, descriptions and toggle state labels             | [gc-0055.md](../work/gc-0055.md) |
 | gc-0056 | Standardize game form rows and spacing                        | [gc-0056.md](../work/gc-0056.md) |
 | gc-0057 | Share visible divider clearance across views                  | [gc-0057.md](../work/gc-0057.md) |
+| gc-0058 | Explain where the FPS counter appears                         | [gc-0058.md](../work/gc-0058.md) |

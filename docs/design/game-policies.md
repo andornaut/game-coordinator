@@ -230,6 +230,8 @@ Show the version or build label first, live graphics status second, and the unde
 
 Put the **FPS counter** toggle at the top of the right column in Settings, inline and aligned with the other settings. In a two-column layout, use the existing top-right position, swapping settings if needed. Keep it as a device preference that defaults to Off and operates independently of the save. The FPS readout stays in its existing bottom-right position, with its existing parent, rotation, safe-area inset and layering over the game and letterbox bars.
 
+Show the help text “Shows FPS in the bottom right.” below the **FPS counter** label in every game.
+
 In Archie, **FPS counter** is the last option in the Settings list. Align its label with the other labels on the left and keep its switch and state label on the right. The readout stays bottom-right.
 
 ### Installs
