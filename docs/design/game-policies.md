@@ -115,6 +115,8 @@ Prefer simple, explicit designs and consistent behavior across games. Treat like
 
 ### Controls and input
 
+Apply shared Settings layout and control rules to equivalent controls in Cheats and other views. Use existing components, actions and focus behavior. Check wrapping, scrolling, and hit areas at narrow sizes.
+
 - Every card, header, close button, switch, form row, pager, action group and HUD disc comes from Game Kit; a game builds none of them locally, and a missing component is a kit request.
 - Spacing comes from Game Kit tokens applied by the containing group: 16 px between side-by-side buttons, 8 px between stacked standard buttons and 24 px between small buttons. No per-control padding cancelled by negative margins. Archie adopts the tokens with Art, because its geometry is Art-owned on a pixel grid.
 - Each pattern has one layout rule: one centring method, one title pattern, and one footer pattern. A footer with two actions centres them as one group, 16 px apart, with the primary on the right. Paging buttons without a page count are the exception: Previous sits at the left edge and Next at the right, alone or together. A pager with a page count centres Previous, the count and Next on the full row; a primary action in that row sits at its right edge and any other action at its left. Colours and type come from tokens.
