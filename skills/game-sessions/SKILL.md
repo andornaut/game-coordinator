@@ -5,7 +5,7 @@ description: Recover existing game Art, Gameplay and Tech sessions and the share
 
 # Game sessions
 
-Same-harness recovery only. Recovery never changes ownership or harness; a harness change is `game-handoff`.
+Recover sessions on the same harness under their existing owners. Use `game-handoff` for harness changes.
 
 `ck` is `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` and `dk G` is `DELIVERY_KIT_ROOT=<root> node <game>/node_modules/@andornaut/delivery-kit/dist/cli.js`, where `<root>` is the game-coordinator checkout. Never use npx.
 

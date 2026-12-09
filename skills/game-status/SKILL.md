@@ -14,7 +14,7 @@ When the installed Coordination Kit package bundles `coordination-status`, use t
 - For general status, run `status --format json` without a date filter. Include all open work regardless of age. Use `latestEvidenceAt` for recent activity and `recentCompletions[].at` for completions, defaulting to the last 24 hours for those summaries. Join completion references to `items` by repository and ID for titles and evidence.
 - For a game, kit or role, add `--scope <registry name>`. For a history-only request with an explicit time window, add `--since <ISO timestamp>` using America/Toronto to resolve local dates.
 - For an audit, add `--audit`. Follow the user's scope and time window and list every matching item.
-- For a delivery verification check, `--state unverified` selects done items without qualifying delivery evidence.
+- Use `--state unverified` to select done items without qualifying delivery evidence.
 - For a current status report, read `question list --state pending` and `hold list --state active`. Use registered roles, and the hold's scope where relevant, to match the requested game, kit or role.
 
 The [Coordination Kit command reference](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/commands.md#status) defines the status JSON fields and evidence rules.
