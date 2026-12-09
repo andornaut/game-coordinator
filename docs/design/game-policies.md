@@ -313,7 +313,7 @@ Determine compatibility requirements from the current game/runtime release versi
 
 ## Shared code
 
-Games never import, link or depend on another game's source tree. Where a published, pinned shared kit API covers a capability, games use it and delete their local implementation, accepting behavioural differences from their previous code. A capability a kit lacks is a request to that kit, not a local copy. Games follow every shared UI and behaviour rule in this document. Kit owners retain reusable source; game Tech owners retain consumer adoption and integration. Kit publication and each consumer's adoption and deployment are separate outcomes.
+Games never import, link or depend on another game's source tree. Where a published, pinned shared kit API covers a capability, games use it and delete their local implementation, accepting behavioural differences from their previous code. Each kit stays a coherent API rather than a collection of every game's features. A capability joins a kit when more than one game needs it, or when it fits closely with what the kit already provides; otherwise the game keeps its own implementation. Games follow every shared UI and behaviour rule in this document. Kit owners retain reusable source; game Tech owners retain consumer adoption and integration. Kit publication and each consumer's adoption and deployment are separate outcomes.
 
 ## Source structure
 
