@@ -44,12 +44,7 @@ export function controlSocket(env = process.env) {
 }
 
 export function checkpointFor({ handoffsDir }, role) {
-  const scope = role.includes("/")
-    ? `games/${role}`
-    : role === "game-coordinator"
-      ? role
-      : `kits/${role}`;
-  return resolve(handoffsDir, scope, "current.md");
+  return resolve(handoffsDir, role, "current.md");
 }
 
 export function startupBrief(

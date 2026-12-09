@@ -32,7 +32,8 @@ const context = {
   worktree: "/game/.worktrees/tech",
   registryFile: "/coordinator/var/registry.json",
   registryRevision: 42,
-  checkpoint: "/coordinator/var/handoffs/games/example-game/tech/current.md",
+  checkpoint:
+    "/coordinator/.coordination-kit/handoffs/example-game/tech/current.md",
   held: true,
 };
 
@@ -117,7 +118,7 @@ test("both harness briefs retain exact caller identity and holds without grantin
       context.id,
       context.cwd,
       ".worktrees/tech under the native cwd",
-      "var/handoffs/games/example-game/tech/current.md under COORDINATION_KIT_ROOT",
+      ".coordination-kit/handoffs/example-game/tech/current.md under COORDINATION_KIT_ROOT",
       "registry revision: 42",
       "Handoff HOLD: preserve",
     ])
@@ -296,7 +297,7 @@ test("every role brief stays within 60 lines and 4 KB with long absolute paths",
     cwd: "/home/example-operator/src/github.com/example-organization/example-game-repository",
     worktree:
       "/home/example-operator/src/github.com/example-organization/example-game-worktrees",
-    checkpoint: `${coordinator}/var/handoffs/games/example-game/gameplay/current.md`,
+    checkpoint: `${coordinator}/.coordination-kit/handoffs/example-game/gameplay/current.md`,
     registryFile: `${coordinator}/var/registry.json`,
     registryRevision: 1234,
     held: true,

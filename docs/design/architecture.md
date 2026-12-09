@@ -119,7 +119,7 @@ workspace/
       coordination-authority.json   selects the active file authority
       coordination/                authoritative journal and role records
       work-protocol.json           optional pointer to external state
-      handoffs/games/archies-dog-walks/tech/current.md  Tech checkpoint
+      handoffs/archies-dog-walks/tech/current.md  Tech checkpoint
       session-frontends/           generated Claude channel configuration
     var/                             ignored delivery and historical evidence
       games/archies-dog-walks/bus/  runner state and delivery control
