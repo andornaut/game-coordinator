@@ -178,6 +178,24 @@ Each role keeps its exact conversation IDs and one shared edit worktree. Native 
 
 The coordination-kit registry resolves each role through its optional harness override, otherwise the registry default. Handoffs select explicit games and any included kit or game-coordinator roles. Unselected roles retain their existing owners.
 
+### Start the workspace
+
+Run `npm start` from the game-coordinator checkout to bring the workspace up. It is idempotent: rerun it after a reboot, a crash or a partial start instead of launching roles or runners by hand.
+
+```bash
+npm start
+npm start -- --role game-coordinator --role art-kit
+npm start -- --harness claude
+```
+
+- Every registered role resumes on the harness the registry resolves for it, through the same path as `sessions.mjs resume`. Live panes are preserved, only missing or dead slots start, and blocked slots are reported without changes.
+- `--role ROLE` (repeatable) limits the roles, and limits runners to games whose bus owner is selected. `--harness claude|codex` only asserts the registry: start refuses when any selected role resolves to another harness. A harness change goes through the [game-handoff](../../skills/game-handoff/SKILL.md) skill.
+- On each Claude slot it launches, start confirms only the exact "Loading development channels" prompt (option 1 highlighted, `server:delivery-kit-monitor` listed, no draft text) within 60 seconds. A directory-trust prompt or any other prompt is reported for the user to answer.
+- Each game's runner operator is the registry's `operations.<game>.busOwner`. A missing runner starts with that role's registered conversation ID in `CLAUDE_CODE_SESSION_ID` or `CODEX_THREAD_ID` (the other unset) and `SSH_AUTH_SOCK=/run/user/<uid>/gcr/ssh`. A running runner whose operator variable or agent socket differs is stopped with `runner stop` and started again when idle. A busy one keeps running unless `--force-rebind` is given, which sends SIGTERM to the runner PID, waits for it to exit and starts it. Each start must report running, the runner lock held and a supported coordinator CLI.
+- The output has one line per role (harness, slot state, action) and per runner (PID, operator binding, action). It exits nonzero when any role or runner is blocked.
+
+Start reads only the operator and agent socket variables from a runner's environment. It never changes the registry, harness selection, delivery control or role holds, and leaves gate containers alone.
+
 ### Inspect and resume
 
 Run from game-coordinator, or pass `--root` with its authoritative checkout. Select each role explicitly.
@@ -250,23 +268,23 @@ unresolved hold can keep the checkout at its original location.
 
 ## This repository
 
-| Path                                | Committed | Contents                                                                                                |
-| ----------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
-| `README.md`                         | yes       | Project overview and documentation links                                                                |
-| `coordination-kit.json`             | yes       | Workspace configuration for games, kits, shared role names and the review schedule                      |
-| `roles.json`                        | yes       | Role catalog source for the generated `docs/reference/roles.md`                                         |
-| `docs/`                             | yes       | Workspace guides, shared policy, role catalog, design and work history                                  |
-| `scripts/`                          | yes       | The role catalog generator (`role-catalog.mjs`) and the session helper (`sessions.mjs` and its modules) |
-| `skills/`                           | yes       | Coordinator-local skills for game creation, handoff, session recovery and status                        |
-| `tests/`                            | yes       | Role catalog and session tests. `container/` holds the isolated check wrappers                          |
-| `Makefile`                          | yes       | `make check` and `make lint` entry points                                                               |
-| `package.json`, `package-lock.json` | yes       | The pinned delivery-kit and coordination-kit releases                                                   |
-| `node_modules/`                     | no        | The installed delivery-kit and coordination-kit                                                         |
-| `.worktrees/`                       | no        | Worktrees for changes to this repository                                                                |
-| `.coordination-kit/`                | no        | Native bindings, review route, live checkpoints, channel config and coordination journal.               |
-| `var/`                              | no        | Historical evidence and each game's runner state (`games/<game>/bus/`).                                 |
-| `.claude/`                          | no        | Harness-local files and the `skills` link to `skills/`                                                  |
-| `.agents/`                          | no        | Harness-local files and the `skills` link to `skills/`                                                  |
+| Path                                | Committed | Contents                                                                                                  |
+| ----------------------------------- | --------- | --------------------------------------------------------------------------------------------------------- |
+| `README.md`                         | yes       | Project overview and documentation links                                                                  |
+| `coordination-kit.json`             | yes       | Workspace configuration for games, kits, shared role names and the review schedule                        |
+| `roles.json`                        | yes       | Role catalog source for the generated `docs/reference/roles.md`                                           |
+| `docs/`                             | yes       | Workspace guides, shared policy, role catalog, design and work history                                    |
+| `scripts/`                          | yes       | The role catalog generator, `npm start` (`start.mjs`) and the session helper (`sessions.mjs` and modules) |
+| `skills/`                           | yes       | Coordinator-local skills for game creation, handoff, session recovery and status                          |
+| `tests/`                            | yes       | Role catalog, session and start tests. `container/` holds the isolated check wrappers                     |
+| `Makefile`                          | yes       | `make check` and `make lint` entry points                                                                 |
+| `package.json`, `package-lock.json` | yes       | The pinned delivery-kit and coordination-kit releases                                                     |
+| `node_modules/`                     | no        | The installed delivery-kit and coordination-kit                                                           |
+| `.worktrees/`                       | no        | Worktrees for changes to this repository                                                                  |
+| `.coordination-kit/`                | no        | Native bindings, review route, live checkpoints, channel config and coordination journal.                 |
+| `var/`                              | no        | Historical evidence and each game's runner state (`games/<game>/bus/`).                                   |
+| `.claude/`                          | no        | Harness-local files and the `skills` link to `skills/`                                                    |
+| `.agents/`                          | no        | Harness-local files and the `skills` link to `skills/`                                                    |
 
 See [where state lives](../design/architecture.md#where-state-lives) for runtime state and backup locations.
 

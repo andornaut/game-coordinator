@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "prepare": "husky",
+    "start": "node scripts/start.mjs",
     "handoffs:check": "node scripts/handoff-storage.mjs",
     "check": "npm run lint && npm test",
     "test": "node scripts/role-catalog.mjs --check && node --test --test-concurrency=4 tests/*.test.mjs",
