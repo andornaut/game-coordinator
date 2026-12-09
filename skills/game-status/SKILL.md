@@ -17,7 +17,7 @@ When the installed Coordination Kit package bundles `coordination-status`, use t
 - Use `--state unverified` to select done items without qualifying delivery evidence.
 - For a current status report, read `question list --state pending` and `hold list --state active`. Use registered roles, and the hold's scope where relevant, to match the requested game, kit or role.
 
-The [Coordination Kit command reference](https://github.com/andornaut/coordination-kit/blob/v10.5.0/docs/reference/commands.md#status) defines the status JSON fields and evidence rules.
+The [Coordination Kit command reference](https://github.com/andornaut/coordination-kit/blob/v11.0.0/docs/reference/commands.md#status) defines the status JSON fields and evidence rules.
 
 ## Report
 

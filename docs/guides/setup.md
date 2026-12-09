@@ -140,7 +140,7 @@ location for wake and channel files and artifacts. Preserve the existing journal
 state-root pointer, and independent backups when recovering a workspace.
 
 See the [store layout](https://github.com/andornaut/coordination-kit/blob/v11.0.0/docs/reference/store.md#location-and-settings)
-and the [upgrade guide](https://github.com/andornaut/coordination-kit/blob/v8.0.0/docs/guides/upgrading.md#coordination-kit-80)
+and the [upgrade guide](https://github.com/andornaut/coordination-kit/blob/v11.0.0/docs/guides/upgrading.md#coordination-kit-80)
 for a workspace that reports `file-authority-legacy-state`.
 
 ## Add a game
