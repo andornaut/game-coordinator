@@ -48,3 +48,4 @@ Shared product and development rules that apply to every game. The canonical tex
 | gc-0060 | Use one primary action per screen context                     | [gc-0060.md](../work/gc-0060.md) |
 | gc-0061 | Use shared kit APIs instead of local copies                   | [gc-0061.md](../work/gc-0061.md) |
 | gc-0062 | Reserve outlines for keyboard focus                           | [gc-0062.md](../work/gc-0062.md) |
+| gc-0063 | Verify layout at the base view and a real notched phone       | [gc-0063.md](../work/gc-0063.md) |

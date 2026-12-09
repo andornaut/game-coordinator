@@ -160,6 +160,14 @@ On a rectangular button, render any dark bottom lip as one solid, full-width rec
 
 Apply this rule to designs, mockups, HTML/CSS, canvas and skins. Verify the actual raster output at normal and enlarged scales.
 
+### Layout views and safe areas
+
+Logical layout depends only on aspect ratio. A screen at the base aspect gets exactly the base view, and any other aspect gets more room on one axis, so the plain base view is the tightest layout any screen produces. Device safe-area insets exist only on notched phones, whose aspect is wider than the base view's.
+
+- Layout captures, layout test fixtures and Art fit tables use exactly two views: the game's plain base view, and a real notched phone with its own CSS safe-area insets in the game's orientation. The landscape reference device is 874x402 CSS at DPR 3 with insets of 62 left, 62 right, 0 top and 21 bottom; a portrait game uses the same device in portrait with that device's portrait insets.
+- Drop any other view: a smaller screen at the base aspect is the same layout scaled, and synthetic insets paired with the base view describe no real device.
+- On a notched phone the game canvas stays full-screen. Only HUD and edge controls move inward. Controls at the left and right edges move by the larger of `env(safe-area-inset-left)` and `env(safe-area-inset-right)`, equally on both sides, so the layout does not shift when the phone rotates. Controls at the top and bottom edges clear `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)`.
+
 ### Game homepage structure
 
 Use this section order on every game homepage.
