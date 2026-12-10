@@ -50,3 +50,4 @@ Shared product and development rules that apply to every game. The canonical tex
 | gc-0062 | Reserve outlines for keyboard focus                           | [gc-0062.md](../work/gc-0062.md) |
 | gc-0063 | Verify layout at the base view and a real notched phone       | [gc-0063.md](../work/gc-0063.md) |
 | gc-0064 | Repeat focus moves for held keys                              | [gc-0064.md](../work/gc-0064.md) |
+| gc-0065 | Previous goes to the page's parent                            | [gc-0065.md](../work/gc-0065.md) |
