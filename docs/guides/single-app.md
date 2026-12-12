@@ -36,6 +36,22 @@ The module directory lets the packaged adapter find both tools in the same
 checkout. For an existing workspace, follow its installed package manager and
 the [kit upgrade procedure](https://github.com/andornaut/coordination-kit/blob/v12.4.0/docs/guides/upgrading.md).
 
+### Refresh managed skills after an upgrade
+
+If the app uses Coordination Kit's agent skills, run the new pinned CLI from
+the primary checkout after verifying the install. Use the harness the app's
+agents actually run and repeat for each harness the app supports.
+
+```sh
+node "$CK" --root "$PWD" skills sync --harness codex
+```
+
+Use `--harness claude` for Claude. The sync manifest tracks installed digests.
+Review any reported conflicts before adopting local edits. Standalone
+registration installs the skills for the selected harness on first setup.
+Replacing an archive or package alone does not refresh an existing app's
+installed copies. Delivery Kit has no agent skills to refresh.
+
 ## Coordination Kit alone
 
 Coordination Kit 12.4.0 infers the project ID from the checkout and creates one
