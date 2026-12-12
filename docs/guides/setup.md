@@ -171,10 +171,11 @@ location, pins, roles and approvals.
    revision-checked registry writer.
    If the approved harness differs from the default, use `coordination-kit harness select`
    with the fresh `--expected-revision` and `--app` scope for the new game. The roles stay held.
-4. Validate the full layout from the coordinator checkout. Run the scoped role plan and
-   generate each role's held brief. Its reported artifact belongs in the corresponding initial
-   HOLD request. Verify actual replies and effective harness capability. Initialize desired
-   delivery control as paused from the active registered Tech session before requesting runner startup.
+4. Install the game's locked dependencies in its primary checkout. Validate the full layout
+   from the coordinator checkout, run the scoped role plan and generate each role's held brief.
+   Its reported artifact belongs in the corresponding initial HOLD request. Verify actual
+   replies and effective harness capability. Initialize desired delivery control as paused
+   from the active registered Tech session before requesting runner startup.
 
 For example, add this object as `apps.example-game` in the coordinator's `coordination-kit.json`.
 The sibling checkout uses the same game ID in registration and Delivery Kit commands.

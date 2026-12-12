@@ -11,6 +11,8 @@ The [development and delivery policy](../design/game-policies.md#development-and
 3. A departure captures local `main`, runs its full gate in an isolated container and pushes that exact commit by fast-forward. GitHub Actions builds the admitted commit and deploys its artifact to Cloudflare after the required checks pass. The runner tracks CI and deployment for that same commit. When the range changes only paths under `docs/` and the runner has no pending deployment, it skips the gate and deployment, pushes the exact commit and watches required CI.
 4. Failures are fixed forward with a new change on `main`. Failed trees are never retried unchanged, and nothing is reverted.
 
+The games workspace sets `resources.memoryMiB` to `4096` in each game's `delivery-kit.json`. Local container launchers use the same 4 GiB ceiling. See [resource admission](../design/game-policies.md#resource-admission).
+
 ### Delivery control
 
 The registry-bound bus owner with the app's `delivery:operate` permission sets its desired state. Use the configured app ID, the owner's exact role key, `enabled` or `paused` and a non-empty reason. The game-coordinator coordinates [authority transfers](#sessions-and-handoffs).
@@ -35,15 +37,31 @@ The request captures current `main`. The runner refuses it if `main` changes bef
 
 Pausing blocks new scheduled and requested departures. Already admitted gates, CI watches and deployments finish, and scheduled reviews continue. Missing or invalid control fails closed until explicitly initialized or repaired.
 
-The current operational owner defined in the [role catalog](../reference/roles.md) performs authorized runner adoption only while the affected residents and the shared route host are idle and drained. Validate the complete layout with `check-config` before startup, check status before and after replacement, preserve controls, routes, singleton ownership and schedules, and observe the next normal scheduled slot.
+### Update a runner
 
-The games workspace sets `resources.memoryMiB` to `4096` in each game's `delivery-kit.json`. Local container launchers use the same 4 GiB ceiling. See [resource admission](../design/game-policies.md#resource-admission).
+The launcher starts the Delivery Kit CLI installed in the game checkout. Tech
+provides the checked game-local package pin and lockfile. The coordinator
+checkout's pin supplies its operator CLI. `npm start` keeps a running resident
+whose operator binding and agent socket match.
+
+1. The [operational owner](../reference/roles.md) verifies the game-local
+   package against the checked pin and validates the layout with `check-config`.
+   If the game uses an installed unit, verify its executable and arguments.
+2. Wait for the affected residents and shared review host to be idle and
+   drained. Replace one resident at a time. Verify that the old process has
+   exited and its singleton locks are free before starting its replacement.
+3. Use `status --app ID` to compare resident and installed provenance and check
+   the singleton locks and supported coordinator CLI. Verify the process's
+   launch arguments and operator binding. Preserve the desired delivery
+   control, review route and schedule. Confirm the next normal scheduled slot.
 
 ## Role messaging
 
 All roles, in Claude and Codex, use the coordination-kit CLI installed in the primary game-coordinator checkout and pass that checkout's absolute root, including from a game or kit worktree. Invoke it as `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root> ...`, never through `npx`. Follow the [communication and recipient guards](../design/game-policies.md#communication).
 
-Use `@andornaut/coordination-kit/build/registry` for registry SDK imports. The `@andornaut/delivery-kit/build/source-identity` import stays in delivery-kit. Each kit's CLI is its `dist/cli.js`.
+Use `@andornaut/coordination-kit/build/registry` for registry SDK imports and
+`@andornaut/delivery-kit/build/source-identity` for Delivery Kit source identity
+helpers. Each kit's CLI is its `dist/cli.js`.
 
 Every message is committed to the selected coordination store before any native wake. This workspace uses the file authority under `.coordination-kit/coordination/`. `msg send` is the only payload path for role-to-role coordination. Native session messages and channel notifications carry only the wake `N new messages for ROLE: run coordination-kit inbox`.
 

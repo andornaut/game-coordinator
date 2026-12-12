@@ -70,7 +70,10 @@ The [role catalog](../reference/roles.md), generated from `roles.json`, is the a
 
 ## delivery-kit: how games ship
 
-[delivery-kit](https://github.com/andornaut/delivery-kit) runs one resident runner per game, using the pin in that game's `package.json`. For scheduled reviews and event ingest, the runner calls the Coordination Kit CLI pinned in the coordinator checkout.
+[delivery-kit](https://github.com/andornaut/delivery-kit) runs one resident per
+game from the [Delivery Kit installation in that game's checkout](../guides/operations.md#update-a-runner).
+For scheduled reviews and event ingest, the resident calls the Coordination
+Kit CLI installed in the coordinator checkout.
 
 Each game has a fixed hourly departure slot (Ada the Navigator :00, Archie :10, Chibi :20, America/Toronto). At its slot, when `main` has new commits, the runner:
 
