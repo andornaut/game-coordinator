@@ -29,6 +29,10 @@ This works from a checkout without `package.json` or npm. Rerun the same
 command to check or refresh installed tools. For existing npm-managed
 packages, use the existing package manager. See the
 [pin schema and upgrade rules](https://github.com/andornaut/coordination-kit/blob/v12.7.0/docs/guides/getting-started.md#install-pinned-archives-in-a-checkout).
+Install finishes before app setup. To add delivery to an existing standalone
+task store, keep its task records at their current root and create a
+coordinated workspace beside it. Register the delivery operator using the
+[companion workspace procedure](https://github.com/andornaut/coordination-kit/blob/d250454/docs/guides/getting-started.md#add-delivery-kit-to-an-existing-standalone-project).
 
 ### Direct extraction for older releases
 
