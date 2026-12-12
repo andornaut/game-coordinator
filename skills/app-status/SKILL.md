@@ -5,9 +5,12 @@ description: Report outstanding and in-progress work across all registered apps,
 
 # App status
 
-Use the workspace-installed Coordination Kit CLI. Resolve the workspace root from the registry. By default, cover every registered app, kit and shared role in that workspace. Run `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` followed by the commands below.
+Resolve the workspace root from the registry. By default, cover every registered app, kit and shared role in that workspace.
 
-When the installed Coordination Kit package bundles `coordination-status`, use that skill for shared inventory and reporting, then apply the workspace scope, delivery and prompt-visibility rules below. The commands and reporting rules here also work with earlier pins.
+- In an unenrolled workspace, run `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` followed by the commands below.
+- On the admitted successor, the trusted App Coordinator owner invokes `runSelectedStatus(root, owner, argv, reply)` from `scripts/role-admission.mjs`. Pass the same commands as argument arrays without a root override. Use public registry names and report any unavailable owner path.
+
+When the installed package bundles `coordination-status`, use its inventory and reporting rules with the invocation above. Apply the workspace scope, delivery and prompt-visibility rules below.
 
 ## Read
 
@@ -28,6 +31,6 @@ The [Coordination Kit command reference](https://github.com/andornaut/coordinati
 - Keep the full itemized accounting in the response when it fits. If a response limit requires an attachment, link the complete report and include counts and immediate blockers in chat. Use the [coordination storage rule](../../docs/guides/operations.md#coordination-storage) for report retention. Treat raw status exports as scratch.
 - Summarize recent milestones and name what shipped. Mark `deliveryEvidence: assumed` as "done (delivery assumed)" and `deliveryVerified: false` as "done (delivery unverified)".
 - For an audit, include each item's ID, title, status and evidence: work file, landing commit, deployed SHA and time where available, or replacement or cancellation. Call out requests without work files.
-- Report unavailable sources as unknown. An unavailable read gives no clearance.
+- When `status` exits nonzero with a structured report, include the available results and identify each unavailable source. An unavailable read gives no clearance.
 
 This skill is read-only. Report discrepancies without editing work files, reconciling messages, publishing or contacting roles.

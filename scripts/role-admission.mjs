@@ -94,6 +94,7 @@ export async function withLauncherRegistry(root, owner, legacyRead, run) {
       selected: true,
       read: (revision = null) =>
         read(owner.provider, owner.input, binding, revision),
+      status: (args) => dispatch(args),
       inbox: (role, peek) =>
         dispatch([
           "msg",
@@ -144,4 +145,23 @@ export async function runSelectedInbox(
       throw new Error("Selected inbox requires a registered public role");
     return reply(await access.inbox(role, peek));
   });
+}
+
+/** Dispatch only the read operations used by the app-status skill. */
+export async function runSelectedStatus(root, owner, argv, reply) {
+  const workspace = realpathSync(root);
+  const args = [...argv];
+  if (!owner || typeof reply !== "function")
+    throw new Error("Selected status requires an in-process owner and reply");
+  const [command, subcommand] = args;
+  if (
+    command !== "status" &&
+    !(subcommand === "list" && (command === "question" || command === "hold"))
+  )
+    throw new Error(
+      "Selected status supports status, question list and hold list",
+    );
+  return withLauncherRegistry(workspace, owner, null, async (access) =>
+    reply(await access.status(args)),
+  );
 }
