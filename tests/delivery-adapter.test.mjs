@@ -1,0 +1,217 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const script = fileURLToPath(
+  new URL("../scripts/delivery-adapter.mjs", import.meta.url),
+);
+const techId = "00000000-0000-0000-0000-000000000001";
+const artId = "00000000-0000-0000-0000-000000000002";
+
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), "delivery-composition-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const root = join(dir, "coordinator");
+  const repo = join(dir, "sample");
+  const registryDir = join(root, ".coordination-kit");
+  mkdirSync(registryDir, { recursive: true });
+  mkdirSync(repo);
+  const config = {
+    schema: 1,
+    timezone: "America/Toronto",
+    wakeMinutes: [30],
+    kits: {},
+    sharedRoles: [],
+    apps: {
+      sample: {
+        name: "Sample",
+        path: "../sample",
+        roles: ["sample/tech", "sample/art"],
+      },
+    },
+    appStateRoot: "var",
+    appStateDir: "games",
+    permissions: {
+      "sample/tech": {
+        workspace: [],
+        apps: {
+          sample: ["delivery:operate", "review:deliver", "events:ingest"],
+        },
+      },
+    },
+  };
+  const registry = {
+    schema: 1,
+    revision: 1,
+    updatedAt: "2026-12-12T00:00:00Z",
+    harness: "codex",
+    host: { nativeProjectId: "fixture", root: "." },
+    roles: {
+      "sample/tech": {
+        ownership: "active",
+        worktree: "../sample",
+        conversations: { codex: techId },
+      },
+      "sample/art": {
+        ownership: "active",
+        worktree: "../sample",
+        harness: "claude",
+        conversations: { claude: artId },
+      },
+    },
+    operations: { sample: { busOwner: "sample/tech" } },
+    transfers: [],
+  };
+  const configFile = join(repo, "delivery-kit.json");
+  const reports = {
+    scheduledTicks: true,
+    recipient: "sample/tech",
+    workerParents: ["sample/art"],
+  };
+  const write = () => {
+    writeFileSync(join(root, "coordination-kit.json"), JSON.stringify(config));
+    writeFileSync(join(registryDir, "registry.json"), JSON.stringify(registry));
+    writeFileSync(
+      configFile,
+      JSON.stringify({
+        schema: 1,
+        git: {},
+        schedule: {},
+        gate: {},
+        resources: {},
+        ci: {},
+        deploy: {},
+        reports,
+      }),
+    );
+  };
+  write();
+  const run = (args, identity = {}) => {
+    const {
+      CODEX_THREAD_ID: _codex,
+      CLAUDE_CODE_SESSION_ID: _claude,
+      ...env
+    } = process.env;
+    return spawnSync(process.execPath, [script, "--root", root, ...args], {
+      encoding: "utf8",
+      env: { ...env, ...identity },
+    });
+  };
+  return { root, repo, configFile, config, registry, reports, write, run };
+}
+
+function json(result) {
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout);
+}
+
+test("the adapter preserves sibling app paths, existing bus paths and report role checks", (t) => {
+  const { root, repo, configFile, registry, reports, write, run } = fixture(t);
+  const result = json(run(["workspace", "--json"]));
+  assert.deepEqual(result, {
+    schema: 1,
+    timezone: "America/Toronto",
+    wakeMinutes: [30],
+    apps: {
+      sample: {
+        name: "Sample",
+        repo,
+        configFile,
+        busDir: join(root, "var/games/sample/bus"),
+      },
+    },
+  });
+  const check = ["check-config", "--app", "sample"];
+  assert.deepEqual(json(run(check)), {
+    schema: 1,
+    appId: "sample",
+    problems: [],
+  });
+  reports.recipient = "sample/unknown";
+  write();
+  assert.match(json(run(check)).problems[0], /sample\/unknown/);
+  reports.recipient = "sample/tech";
+  registry.roles["sample/art"].conversations.claude = null;
+  write();
+  assert.match(
+    json(run(check)).problems[0],
+    /workerParents\/0.*canonical conversation UUID/,
+  );
+  registry.roles["sample/art"].conversations.claude = "legacy-conversation";
+  write();
+  assert.match(json(run(check)).problems[0], /registry\.json is invalid/);
+});
+
+test("the adapter grants only the active bound operator with every required scope", (t) => {
+  const { config, registry, write, run } = fixture(t);
+  const authorize = ["authorize", "--app", "sample"];
+  const supervise = [...authorize, "--supervise"];
+  const operator = { CODEX_THREAD_ID: techId };
+  assert.deepEqual(json(run(supervise, operator)), {
+    schema: 1,
+    appId: "sample",
+    role: "sample/tech",
+  });
+  for (const identity of [
+    {},
+    { CLAUDE_CODE_SESSION_ID: artId },
+    { ...operator, CLAUDE_CODE_SESSION_ID: artId },
+  ]) {
+    const result = run(authorize, identity);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /active operator/);
+  }
+  config.permissions["sample/tech"].apps.sample = ["delivery:operate"];
+  write();
+  assert.equal(run(authorize, operator).status, 0);
+  assert.match(
+    run(supervise, operator).stderr,
+    /review:deliver and events:ingest/,
+  );
+  registry.roles["sample/tech"].phase = "held";
+  write();
+  assert.match(run(authorize, operator).stderr, /active operator/);
+});
+
+test("the adapter forwards only the selected Coordination Kit protocol", (t) => {
+  const { root, run } = fixture(t);
+  const dist = join(root, "node_modules/@andornaut/coordination-kit/dist");
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(
+    join(dist, "cli.js"),
+    "console.log(JSON.stringify({cwd: process.cwd(), args: process.argv.slice(2)})); process.exitCode = 7;",
+  );
+  for (const args of [
+    ["--version", "--json"],
+    [
+      "review",
+      "deliver",
+      "--app",
+      "sample",
+      "--slot",
+      "2026-11-01T01:30:00-04:00",
+    ],
+    ["events", "ingest", "--app", "sample"],
+  ]) {
+    const result = run(args);
+    assert.equal(result.status, 7);
+    assert.deepEqual(JSON.parse(result.stdout), {
+      cwd: root,
+      args: ["--root", root, ...args],
+    });
+  }
+  for (const args of [
+    ["events", "ingest", "--app", "sample", "--native-id", techId],
+    ["msg", "done", "sample"],
+  ]) {
+    const result = run(args);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /unsupported adapter command/);
+  }
+});
