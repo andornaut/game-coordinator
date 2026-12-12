@@ -84,7 +84,8 @@ to bind the real operator to `maintainer`, set its worktree to `.` and set
 `delivery-kit.json` as above. Keep local registry and runtime state out of Git.
 
 In that root, use a [Delivery Kit adapter](https://github.com/andornaut/delivery-kit/blob/v11.0.0/docs/reference/configuration.md#optional-coordinated-adapter).
-Copy this repository's [reference adapter](../../scripts/delivery-adapter.mjs)
+Delivery Kit owns the single-app integration. With 11.0.0, copy App
+Coordinator's tested [reference adapter](../../scripts/delivery-adapter.mjs)
 into the app checkout as `delivery-adapter.mjs` and install the pinned
 Coordination Kit package there. Commit the selector as `delivery-adapter.json`.
 
