@@ -102,9 +102,9 @@ node "$CK" --root "$COORDINATOR_ROOT" msg done ID --work ck-0017
 
 Delivery Kit records the scheduled review once per hour at :30 in America/Toronto and delivers bus events as they happen. The stored brief summarizes the selected review route. Quiet slots create no inbox notice or wake. A new actionable finding sends a reference to the owner who can act, or to game-coordinator if it needs routing. Inspect the recorded slot with `review show --app ID --slot ISO_TIMESTAMP` using the review host's ID. Game-coordinator works with owners to reconcile the workspace, including independent work.
 
-Coordination Kit surfaces eligible unread work at existing review and question
-resolution boundaries. Pending questions still guard their owners. A recovered
-wake prompts collection, and the recipient records handling separately.
+Coordination Kit 11.2.1 surfaces eligible unread work at existing review and
+question resolution boundaries. Pending questions still guard their owners.
+A recovered wake prompts collection, and the recipient records handling separately.
 
 ### Review evidence
 
