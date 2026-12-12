@@ -82,18 +82,31 @@ export async function withLauncherRegistry(root, owner, legacyRead, run) {
       throw new Error(
         "Installed Coordination Kit lacks the selected registry reader",
       );
+    const dispatch = (args, native) =>
+      store.runRoleSuccessorV1(
+        owner.provider,
+        owner.input,
+        binding,
+        args,
+        native,
+      );
     return run({
       selected: true,
       read: (revision = null) =>
         read(owner.provider, owner.input, binding, revision),
+      inbox: (role, peek) =>
+        dispatch([
+          "msg",
+          "inbox",
+          "--role",
+          role,
+          peek ? "--peek" : "--include-body",
+        ]),
       sendOrientation: owner.nativeProvider
         ? async (slot, id, body) => {
             const native = owner.nativeProvider(slot);
             if (!native) throw new Error("Missing native orientation custody");
-            const result = await store.runRoleSuccessorV1(
-              owner.provider,
-              owner.input,
-              binding,
+            const result = await dispatch(
               [
                 "msg",
                 "send",
@@ -112,5 +125,23 @@ export async function withLauncherRegistry(root, owner, legacyRead, run) {
           }
         : undefined,
     });
+  });
+}
+
+/** Collect or peek under the same owner admission as selected launch and delivery. */
+export async function runSelectedInbox(
+  root,
+  owner,
+  { role, peek = false },
+  reply,
+) {
+  const workspace = realpathSync(root);
+  if (!owner || typeof reply !== "function")
+    throw new Error("Selected inbox requires an in-process owner and reply");
+  return withLauncherRegistry(workspace, owner, null, async (access) => {
+    const registry = await access.read();
+    if (typeof role !== "string" || !Object.hasOwn(registry.roles, role))
+      throw new Error("Selected inbox requires a registered public role");
+    return reply(await access.inbox(role, peek));
   });
 }
