@@ -26,3 +26,4 @@ The role catalog, startup orientation, shared tooling adoption and the work prot
 | gc-0052 | Retain one deployable build until delivery finishes                    | [gc-0052.md](../work/gc-0052.md) |
 | gc-0053 | Deploy the checked GitHub build to Cloudflare                          | [gc-0053.md](../work/gc-0053.md) |
 | gc-0054 | Align delivery guidance and recovery with the live workspace           | [gc-0054.md](../work/gc-0054.md) |
+| gc-0066 | Use Node 24.24.0 for coordinator source checks                         | [gc-0066.md](../work/gc-0066.md) |
