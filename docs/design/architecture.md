@@ -28,11 +28,11 @@ Give each review route one caller. This workspace already uses a Delivery Kit ru
 trigger the hourly review. A standalone Coordination Kit installation can use an operator
 invocation or an existing scheduler. The optional delivery adapter is the seam for
 integrated operation. A workspace root selects either standalone delivery or an adapter.
-App Coordinator owns the shared workspace adapter. Delivery Kit owns the optional
-single-app adapter. Coordination Kit owns the public registry and review contracts
-that both adapters use.
-The App Coordinator checkout pins Delivery Kit 11.1.0 and selects its shared
-adapter. Each game runner adopts that release at its own checked cutover.
+Delivery Kit owns the packaged workspace adapter. Coordination Kit owns the
+public registry and review contracts the adapter uses. App Coordinator selects the
+adapter and supplies the shared app configuration and operator grants.
+The App Coordinator checkout pins Delivery Kit 11.2.0 and uses a stable adapter
+path so each game runner can adopt the release at its own checked cutover.
 
 ## Coordinator naming and migration
 

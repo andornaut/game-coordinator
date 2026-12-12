@@ -6,18 +6,19 @@ to the corresponding CLI file paths. Only install the kits the app uses.
 
 ## Coordination Kit alone
 
-With Coordination Kit 11.2.1, choose a project ID and initialize the checkout.
+Coordination Kit 12.3.0 infers the project ID from the checkout and creates one
+maintainer role.
 Use the native ID of the existing conversation that owns the work. Use
 `--harness claude` for a Claude conversation.
 
 ```sh
-node "$CK" --root "$PWD" init --project sample --preview
-node "$CK" --root "$PWD" init --project sample
-node "$CK" --root "$PWD" project register --role maintainer --harness codex --native-id "${maintainer_thread:?}"
+node "$CK" --root "$PWD" init --preview
+node "$CK" --root "$PWD" init
+node "$CK" --root "$PWD" project register --harness codex --native-id "${maintainer_thread:?}"
 ```
 
 Use the project's own build, checks and CI. For approval and work commands, see
-the [standalone walkthrough](https://github.com/andornaut/coordination-kit/blob/v11.2.1/docs/guides/standalone.md).
+the [standalone walkthrough](https://github.com/andornaut/coordination-kit/blob/v12.3.0/docs/guides/standalone.md).
 
 ## Delivery Kit alone
 
@@ -40,7 +41,7 @@ Add `delivery-kit.json` with the app's actual gate commands, branch, remote,
 required CI checks and deployment mode. Set `reports.scheduledTicks` to
 `false`, `reports.recipient` to a configured label such as `maintainer` and
 `reports.workerParents` to `[]`. Use the
-[Delivery Kit configuration reference](https://github.com/andornaut/delivery-kit/blob/v11.1.0/docs/reference/configuration.md).
+[Delivery Kit configuration reference](https://github.com/andornaut/delivery-kit/blob/v11.2.0/docs/reference/configuration.md).
 Keep generated `.delivery-kit/` state out of Git. The local operator controls
 delivery and the app's existing CI handles its build and deployment.
 
@@ -49,7 +50,7 @@ node "$DK" --root "$PWD" check-config --app sample
 ```
 
 Configuration validation is separate from delivery. Review the normal
-[runner commands](https://github.com/andornaut/delivery-kit/blob/v11.1.0/docs/reference/commands.md)
+[runner commands](https://github.com/andornaut/delivery-kit/blob/v11.2.0/docs/reference/commands.md)
 before enabling a departure schedule.
 
 ## Coordination Kit and Delivery Kit in one checkout
@@ -78,13 +79,13 @@ For a new integrated root, use Coordination Kit's app workspace. Commit
 }
 ```
 
-Use the [registry setup](https://github.com/andornaut/coordination-kit/blob/v11.2.1/docs/reference/configuration.md#registry-seed-example)
+Use the [registry setup](https://github.com/andornaut/coordination-kit/blob/v12.3.0/docs/reference/configuration.md#registry-seed-example)
 to bind the real operator to `maintainer`, set its worktree to `.` and set
 `operations.sample.busOwner` to `maintainer`. Use the same app-level
 `delivery-kit.json` as above. Keep local registry and runtime state out of Git.
 
-Install Delivery Kit 11.1.0 and Coordination Kit 11.2.1 in the app checkout.
-Use Delivery Kit's packaged [single-app adapter](https://github.com/andornaut/delivery-kit/blob/v11.1.0/docs/guides/single-app.md#one-app-with-coordination-kit).
+Install Delivery Kit 11.2.0 and Coordination Kit 12.3.0 in the app checkout.
+Use Delivery Kit's packaged [single-app adapter](https://github.com/andornaut/delivery-kit/blob/v11.2.0/docs/guides/single-app.md#one-app-with-coordination-kit).
 Commit the selector as `delivery-adapter.json`.
 
 ```json
@@ -97,7 +98,7 @@ Commit the selector as `delivery-adapter.json`.
 Set the report recipient to the bound role and leave `workerParents` empty for
 a solo operator. Keep `wakeMinutes` empty to run reviews directly through
 Coordination Kit. To schedule reviews through the runner, configure a
-[direct route](https://github.com/andornaut/coordination-kit/blob/v11.2.1/docs/reference/review.md#review-route)
+[direct route](https://github.com/andornaut/coordination-kit/blob/v12.3.0/docs/reference/review.md#review-route)
 and the desired review minute. Run the same `check-config` command before starting
 a runner. Existing projects need a planned change of delivery authority before
 replacing their active configuration.
