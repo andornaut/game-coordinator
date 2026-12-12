@@ -311,14 +311,17 @@ maintenance window:
    drafts, and drain the affected runners through their supported lifecycle.
    Verify that the old processes and locks are gone. Leave unrelated
    applications and shared infrastructure running.
-4. Move and rebind the checkout, rename the GitHub repository if in scope,
-   and update the remote and absolute launch references. Start the same
-   registered roles and runner lanes using the verified paths. Check the
-   journal and registry, pending records, live session identities, runner
-   singleton locks, unchanged schedules and delivery controls. If a check
-   fails, keep writers fenced and use the rehearsed reversal.
-5. Verify the next genuine review and scheduled departure. Remove temporary
-   aliases and relocation material once their consumers have switched.
+4. Move and rebind the checkout with writers stopped through destination
+   verification. If a check fails before the new binding is published, restore
+   the original checkout and cancel the prepared move using the rehearsed
+   procedure. After publication, keep writers fenced and recover at the new
+   checkout.
+5. Rename the GitHub repository if in scope and update the remote and absolute
+   launch references. Start the same registered roles and runner lanes using
+   the verified paths. Check pending records, session identities, runner
+   singleton locks, schedules and delivery controls. Verify the next genuine
+   review and departure before removing temporary aliases and relocation
+   material.
 
 Keep unrelated kit releases and delivery repairs on their own schedules.
 
