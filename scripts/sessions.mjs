@@ -23,7 +23,7 @@ import {
   readRegistry,
 } from "@andornaut/coordination-kit/build/registry";
 import { resolveCodexControlSocket } from "@andornaut/coordination-kit/build/shared";
-import { withCoordinatorAdmission } from "./role-admission.mjs";
+import { withLauncherRegistry } from "./role-admission.mjs";
 import {
   catalogHash,
   loadCatalog,
@@ -85,7 +85,10 @@ export function startupBrief(
         id,
         cwd,
         worktree,
-        checkpoint: checkpointFor(layout, role),
+        checkpoint: checkpointFor(
+          layout,
+          registry.roles[role].storedRole ?? role,
+        ),
       });
     } catch {
       unavailableContacts.push(role);
@@ -102,7 +105,10 @@ export function startupBrief(
       worktree: slot.worktree,
       registryFile,
       registryRevision: registry.revision,
-      checkpoint: checkpointFor(layout, slot.role),
+      checkpoint: checkpointFor(
+        layout,
+        registry.roles[slot.role].storedRole ?? slot.role,
+      ),
       held,
       contacts,
       tools: tools.capabilities,
@@ -206,6 +212,36 @@ export function queueOrientation(
     };
   }
 }
+
+async function sendSelectedOrientation(access, slot, brief) {
+  const id = orientationId(slot, brief);
+  if (!access.sendOrientation)
+    return {
+      id,
+      state: "not-sent",
+      reason: "Selected orientation requires the admitted native owner path",
+    };
+  try {
+    const body = readFileSync(brief.path, "utf8");
+    if (createHash("sha256").update(body).digest("hex") !== brief.hash)
+      throw new Error("Orientation artifact changed");
+    const sent = await access.sendOrientation(slot, id, body);
+    return {
+      id,
+      state: sent.message?.state ?? "unknown",
+      wake: sent.wake?.status ?? "unknown",
+      handling: "unverified",
+    };
+  } catch {
+    return {
+      id,
+      state: "unavailable",
+      handling: "unverified",
+      reason: "The admitted send outcome is unverified",
+      nextAction: `Check admitted message status for ${id} before any retry`,
+    };
+  }
+}
 const run = (args) =>
   execFileSync("tmux", args, {
     encoding: "utf8",
@@ -234,7 +270,7 @@ export async function resumeLock(path, action) {
 // Launch readback is bounded to eight local checks after the first snapshot.
 // No native requests or writes occur while waiting for the launched pane.
 async function observeStartup(launched, observe, wait = delay) {
-  let observed = observe();
+  let observed = await observe();
   for (
     let checks = 0;
     checks < 8 &&
@@ -245,7 +281,7 @@ async function observeStartup(launched, observe, wait = delay) {
     checks++
   ) {
     await wait(250);
-    observed = observe();
+    observed = await observe();
   }
   return observed;
 }
@@ -639,7 +675,12 @@ function sessionHelp(command) {
   return [usage, "", ...summary, "", "Options:", ...options].join("\n");
 }
 
-export async function main(ports = {}, argv = process.argv.slice(2)) {
+export async function main(
+  ports = {},
+  argv = process.argv.slice(2),
+  owner,
+  expectedRevision,
+) {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
@@ -673,15 +714,34 @@ export async function main(ports = {}, argv = process.argv.slice(2)) {
   }
   if (!values.role?.length) throw new Error("Select at least one --role");
   const root = realpathSync(values.root ?? process.cwd());
-  return withCoordinatorAdmission(root, () =>
-    runSessions(ports, root, values, command),
+  const layout = (ports.loadLayout ?? loadLayout)(root);
+  return withLauncherRegistry(
+    root,
+    owner,
+    () => readRegistry(layout),
+    (registryAccess) =>
+      runSessions(
+        ports,
+        layout,
+        values,
+        command,
+        registryAccess,
+        expectedRevision,
+      ),
   );
 }
 
-async function runSessions(ports, root, values, command) {
+async function runSessions(
+  ports,
+  layout,
+  values,
+  command,
+  access,
+  expectedRevision,
+) {
+  const { root } = layout;
   const socketPath = controlSocket();
-  const layout = (ports.loadLayout ?? loadLayout)(root);
-  const registry = readRegistry(layout);
+  const registry = await access.read(expectedRevision);
   const catalog = loadCatalog(root);
   const options = {
     roles: values.role,
@@ -689,17 +749,29 @@ async function runSessions(ports, root, values, command) {
     held: values.held ?? false,
     config: layout.config,
   };
-  const snapshot = () => {
-    const all = (ports.processes ?? (() => processes("/proc", socketPath)))();
-    return plan(
-      root,
-      readRegistry(layout),
-      options,
-      (ports.panes ?? inspectPanes)(all),
-      all,
-    );
+  if (expectedRevision !== undefined && registry.revision !== expectedRevision)
+    throw new Error("Registry changed; re-plan");
+  const exactRegistry = async () => {
+    try {
+      const current = await access.read(registry.revision);
+      return current.revision === registry.revision ? current : null;
+    } catch (error) {
+      if (error.code === "successor-registry-revision") return null;
+      throw error;
+    }
   };
-  let slots = snapshot();
+  const snapshot = async () => {
+    const all = (ports.processes ?? (() => processes("/proc", socketPath)))();
+    const panes = (ports.panes ?? inspectPanes)(all);
+    const current = await exactRegistry();
+    return current ? plan(root, current, options, panes, all) : null;
+  };
+  let slots = await snapshot();
+  if (!slots) throw new Error("Registry changed; re-plan");
+  const sendOrientation = (slot, brief) =>
+    access.selected
+      ? sendSelectedOrientation(access, slot, brief)
+      : queueOrientation(root, slot, brief, ports.message);
   if (values.new && slots.some((slot) => slot.harness !== "claude"))
     throw new Error("--new creates only Claude conversations");
   const probes = new Map();
@@ -747,6 +819,12 @@ async function runSessions(ports, root, values, command) {
     if (!existsSync(slot.cwd) || !existsSync(slot.worktree))
       issues.push(`${slot.role}: registered root or worktree missing`);
   for (const slot of slots.filter((s) => s.state !== "live")) {
+    if (access.selected && slot.harness === "claude") {
+      issues.push(
+        `${slot.role}: selected Claude launch requires the admitted channel owner path`,
+      );
+      continue;
+    }
     try {
       roleChannel(layout, false, slot);
     } catch (error) {
@@ -763,25 +841,24 @@ async function runSessions(ports, root, values, command) {
       "Resident runner socket configuration unavailable or mismatched",
     );
   if (command === "brief" && values.dispatch) {
-    slots = slots.map((slot) => {
-      const fresh = snapshot().find(
+    for (const [index, slot] of slots.entries()) {
+      const fresh = (await snapshot())?.find(
         (candidate) => candidate.role === slot.role,
       );
       const eligible =
         !options.held &&
         (slot.harness !== "codex" || available) &&
         issues.length === 0 &&
-        fresh.state === "live" &&
+        fresh?.state === "live" &&
         fresh.remoteRequested &&
         fresh.harness === fresh.effectiveHarness &&
         fresh.id === slot.id &&
-        readRegistry(layout).revision === registry.revision &&
         catalogHash(loadCatalog(root)) === catalogHash(catalog);
-      return {
+      slots[index] = {
         ...slot,
-        observedState: fresh.state,
+        observedState: fresh?.state ?? "unverified",
         orientation: eligible
-          ? queueOrientation(root, fresh, slot.brief, ports.message)
+          ? await sendOrientation(fresh, slot.brief)
           : {
               id: orientationId(slot, slot.brief),
               state: "not-sent",
@@ -790,21 +867,26 @@ async function runSessions(ports, root, values, command) {
                 : "Fresh exact live effective owner, matching remote configuration, Codex socket for Codex owners and unchanged registry/catalog required",
             },
       };
-    });
+    }
   }
   if (command === "resume") {
     if (issues.length) throw new Error(issues.join("; "));
-    const currentBindings = () =>
-      readRegistry(layout).revision === registry.revision &&
+    const currentCatalog = () =>
       catalogHash(loadCatalog(root)) === catalogHash(catalog);
     const lockPath = resolve(layout.varDir, "session-resume.lock");
     await resumeLock(lockPath, async () => {
       for (const slot of slots) {
-        if (readRegistry(layout).revision !== registry.revision)
-          throw new Error("Registry changed; re-plan");
-        if (catalogHash(loadCatalog(root)) !== catalogHash(catalog))
-          throw new Error("Role catalog changed; re-plan");
-        let fresh = snapshot().find((s) => s.role === slot.role);
+        let fresh = (await snapshot())?.find((s) => s.role === slot.role);
+        if (!fresh) throw new Error("Registry changed; re-plan");
+        if (!currentCatalog()) throw new Error("Role catalog changed; re-plan");
+        if (
+          access.selected &&
+          fresh.harness === "claude" &&
+          fresh.state !== "live"
+        )
+          throw new Error(
+            `${fresh.role}: selected Claude launch requires the admitted channel owner path`,
+          );
         const brief = startupBrief(
           layout,
           registry,
@@ -823,14 +905,16 @@ async function runSessions(ports, root, values, command) {
         );
         if (fresh.state === "missing")
           sortWindows(registry, layout.config, fresh, ports.tmux ?? run);
-        const observe = () =>
-          currentBindings()
-            ? snapshot().find((s) => s.role === slot.role)
-            : undefined;
+        const observe = async () => {
+          const observed = (await snapshot())?.find(
+            (s) => s.role === slot.role,
+          );
+          return currentCatalog() ? observed : undefined;
+        };
         const started = result.action === "resume-requested" && !options.held;
         const observed = started
           ? await observeStartup(result, observe, ports.startupWait)
-          : observe();
+          : await observe();
         const orientation =
           started &&
           observed?.state === "live" &&
@@ -839,8 +923,9 @@ async function runSessions(ports, root, values, command) {
           observed.harness === fresh.harness &&
           observed.harness === observed.effectiveHarness &&
           observed.remoteRequested &&
-          currentBindings()
-            ? queueOrientation(root, observed, brief, ports.message)
+          (await exactRegistry()) &&
+          currentCatalog()
+            ? await sendOrientation(observed, brief)
             : {
                 id: orientationId(fresh, brief),
                 state: "not-sent",
@@ -849,7 +934,7 @@ async function runSessions(ports, root, values, command) {
                   : started
                     ? "Fresh frontend or unchanged binding could not be verified"
                     : "Existing owner preserved",
-                ...(started
+                ...(started && !access.selected
                   ? {
                       nextAction: `Verify the exact live binding, then run node scripts/sessions.mjs brief --dispatch --role ${slot.role} from the coordinator checkout`,
                     }

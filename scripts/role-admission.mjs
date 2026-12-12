@@ -54,6 +54,63 @@ export async function withCoordinatorAdmission(root, run) {
       buildSha256: pin.buildSha256,
       consumer: "appCoordinator",
     },
-    () => run(true),
+    () => run(true, pin),
   );
+}
+
+export async function withLauncherRegistry(root, owner, legacyRead, run) {
+  return withCoordinatorAdmission(root, async (enrolled, pin) => {
+    if (!enrolled) {
+      if (owner)
+        throw new Error("Selected launcher requires App Coordinator admission");
+      return run({ selected: false, read: legacyRead });
+    }
+    if (!owner?.provider || !owner.input || !owner.binding)
+      throw new Error(
+        "Selected launcher requires an in-process owner provider",
+      );
+    if (owner.input.cutover?.root !== root)
+      throw new Error("Selected launcher owner workspace mismatch");
+    const binding = Object.freeze({ ...owner.binding });
+    for (const field of ["directory", "epoch", "openSha256"]) {
+      if (binding[field] !== pin[field])
+        throw new Error(`Selected launcher owner ${field} mismatch`);
+    }
+    const store = await import("@andornaut/coordination-kit/build/store");
+    const read = store.readRoleSuccessorRegistryV1;
+    if (typeof read !== "function")
+      throw new Error(
+        "Installed Coordination Kit lacks the selected registry reader",
+      );
+    return run({
+      selected: true,
+      read: (revision = null) =>
+        read(owner.provider, owner.input, binding, revision),
+      sendOrientation: owner.nativeProvider
+        ? async (slot, id, body) => {
+            const native = owner.nativeProvider(slot);
+            if (!native) throw new Error("Missing native orientation custody");
+            const result = await store.runRoleSuccessorV1(
+              owner.provider,
+              owner.input,
+              binding,
+              [
+                "msg",
+                "send",
+                id,
+                "--to",
+                slot.role,
+                "--body",
+                body,
+                ...(owner.callerRole ? ["--role", owner.callerRole] : []),
+              ],
+              native,
+            );
+            if (result.code !== 0)
+              throw new Error("Admitted orientation send refused");
+            return JSON.parse(result.stdout);
+          }
+        : undefined,
+    });
+  });
 }

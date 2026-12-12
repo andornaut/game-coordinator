@@ -11,7 +11,7 @@ import {
   resolveConversation,
   resolveHarness,
 } from "@andornaut/coordination-kit/build/registry";
-import { withCoordinatorAdmission } from "./role-admission.mjs";
+import { withLauncherRegistry } from "./role-admission.mjs";
 import { resolveSessionRole } from "./session-plan.mjs";
 import { main as sessions } from "./sessions.mjs";
 
@@ -261,16 +261,15 @@ export async function confirmChannelPrompts(ports, timeoutMs, items) {
   return finished;
 }
 
-export async function resumeRole(ports, root, role) {
+export async function resumeRole(ports, root, role, owner, revision) {
   const captured = [];
   try {
-    await ports.sessions({ output: (text) => captured.push(text) }, [
-      "resume",
-      "--role",
-      role,
-      "--root",
-      root,
-    ]);
+    await ports.sessions(
+      { output: (text) => captured.push(text) },
+      ["resume", "--role", role, "--root", root],
+      owner,
+      revision,
+    );
   } catch (error) {
     return { role, state: "blocked", reason: error.message };
   }
@@ -483,7 +482,11 @@ function installedDk(layout) {
     );
 }
 
-export async function main(overrides = {}, argv = process.argv.slice(2)) {
+export async function main(
+  overrides = {},
+  argv = process.argv.slice(2),
+  owner,
+) {
   const ports = { ...defaultPorts(), ...overrides };
   const options = parseStartArgs(argv);
   if (options.help) {
@@ -491,14 +494,17 @@ export async function main(overrides = {}, argv = process.argv.slice(2)) {
     return 0;
   }
   const root = realpathSync(options.root ?? process.cwd());
-  return withCoordinatorAdmission(root, () =>
-    startWorkspace(ports, root, options),
+  const layout = ports.loadLayout(root);
+  return withLauncherRegistry(
+    root,
+    owner,
+    () => ports.readRegistry(layout),
+    (access) => startWorkspace(ports, root, options, layout, access, owner),
   );
 }
 
-async function startWorkspace(ports, root, options) {
-  const layout = ports.loadLayout(root);
-  const registry = ports.readRegistry(layout);
+async function startWorkspace(ports, root, options, layout, access, owner) {
+  const registry = await access.read();
   const roles = selectRoles(registry, options.roles);
   assertHarness(registry, options.harness, roles);
   const apps = layout.config.games;
@@ -511,14 +517,24 @@ async function startWorkspace(ports, root, options) {
         roles.includes(registry.operations?.[app]?.busOwner),
     );
   const resumed = [];
-  for (const role of roles) resumed.push(await resumeRole(ports, root, role));
+  for (const role of roles)
+    resumed.push(await resumeRole(ports, root, role, owner, registry.revision));
   const launched = resumed.filter(
     (r) => r.action === "resume-requested" && r.harness === "claude" && r.pane,
   );
   const prompts = await confirmChannelPrompts(ports, 60000, launched);
   const runnerPorts = { dk: installedDk(layout), ...ports };
   const runners = [];
-  for (const game of games)
+  for (const game of games) {
+    if (access.selected) {
+      runners.push({
+        game,
+        action: "blocked",
+        reason:
+          "Selected delivery startup requires the admitted runner owner path",
+      });
+      continue;
+    }
     runners.push(
       await reconcileRunner(
         runnerPorts,
@@ -528,6 +544,7 @@ async function startWorkspace(ports, root, options) {
         game,
       ),
     );
+  }
   const report = mergePrompts(resumed, prompts);
   ports.output(formatReport(report, runners));
   const blocked =

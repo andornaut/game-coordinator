@@ -1039,7 +1039,10 @@ const availableTools = () => ({ launchIssues: [], capabilities: [] });
 
 test("the public coordinator key retains cross-app contacts and its exact checkpoint", (t) => {
   const { root, registry: selected, catalog } = startupFixture(t);
-  selected.roles["app-coordinator"] = selected.roles["game-coordinator"];
+  selected.roles["app-coordinator"] = {
+    ...selected.roles["game-coordinator"],
+    storedRole: "game-coordinator",
+  };
   delete selected.roles["game-coordinator"];
   const layout = loadLayout(root);
   const request = { ...options, roles: ["app-coordinator"] };
@@ -1055,7 +1058,7 @@ test("the public coordinator key retains cross-app contacts and its exact checkp
   );
   const text = readFileSync(brief.path, "utf8");
   assert.match(text, /^Role: app-coordinator /m);
-  assert.match(text, /^Checkpoint: .*app-coordinator\/current\.md/m);
+  assert.match(text, /^Checkpoint: .*game-coordinator\/current\.md/m);
   assert.match(text, /^Roles .*game\/art/m);
   assert.match(text, /CK handoff open\|state/);
 });
@@ -1418,7 +1421,9 @@ test("messaging availability requires compatible public message CLI metadata", (
     ["11.0.0-rc.1", "missing"],
     ["12.0.0", "available"],
     ["12.0.0-rc.1", "missing"],
-    ["13.0.0", "missing"],
+    ["13.0.0", "available"],
+    ["13.0.0-rc.1", "missing"],
+    ["14.0.0", "missing"],
   ]) {
     writeFileSync(
       join(directory, "package.json"),
