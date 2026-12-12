@@ -1,8 +1,8 @@
 # Single-app setup
 
 Run these commands from the app's primary Git checkout. Use the verified
-release archives for Coordination Kit and Delivery Kit and set `CK` and `DK`
-to the corresponding CLI file paths. Only install the kits the app uses.
+release archives for the kits the app uses. Set `CK` and `DK` to the
+installed CLI file paths.
 
 Choose Coordination Kit for work and agent collaboration, Delivery Kit for
 delivery lanes, or both to share role grants, delivery events and reviews.
@@ -12,8 +12,25 @@ when apps share owners or policies.
 ## Install the tools
 
 Use Node 24.21.0 or newer to run the CLIs. The app keeps its own language and
-build tools. The following direct archive setup works in a new checkout
-without an app `package.json` or an npm install.
+build tools. Coordination Kit 12.7.0 provides the offline tool installer.
+Commit `tool-pins.json` with each package's exact release version, archive
+filename, SHA-256 and source commit. Add `/node_modules/` to the app's
+ignore rules. Extract the verified installer archive to a temporary location
+and set `ck_bootstrap` to its `dist/cli.js`. Put the verified pinned archives
+in `archive_dir`.
+
+```sh
+node "${ck_bootstrap:?}" --root "$PWD" tools install --archives "${archive_dir:?}"
+CK="$PWD/node_modules/@andornaut/coordination-kit/dist/cli.js"
+DK="$PWD/node_modules/@andornaut/delivery-kit/dist/cli.js"
+```
+
+This works from a checkout without `package.json` or npm. Rerun the same
+command to check or refresh installed tools. For existing npm-managed
+packages, use the existing package manager. See the
+[pin schema and upgrade rules](https://github.com/andornaut/coordination-kit/blob/v12.7.0/docs/guides/getting-started.md#install-pinned-archives-in-a-checkout).
+
+### Direct extraction for older releases
 
 Verify the archive and source commit against the release's checksum and source
 files before extracting them. Add `/node_modules/` to the checkout's ignore
@@ -38,9 +55,10 @@ the [kit upgrade procedure](https://github.com/andornaut/coordination-kit/blob/v
 
 ### Refresh managed skills after an upgrade
 
-If the app uses Coordination Kit's agent skills, run the new pinned CLI from
-the primary checkout after verifying the install. Use the harness the app's
-agents actually run and repeat for each harness the app supports.
+The offline installer refreshes only harnesses with an existing managed
+skill manifest. For direct extraction or a package manager upgrade, run the
+new pinned CLI from the primary checkout after verifying the install. Use
+the harness the app's agents actually run.
 
 ```sh
 node "$CK" --root "$PWD" skills sync --harness codex
@@ -49,12 +67,11 @@ node "$CK" --root "$PWD" skills sync --harness codex
 Use `--harness claude` for Claude. The sync manifest tracks installed digests.
 Review any reported conflicts before adopting local edits. Standalone
 registration installs the skills for the selected harness on first setup.
-Replacing an archive or package alone does not refresh an existing app's
-installed copies. Delivery Kit has no agent skills to refresh.
+Delivery Kit has no agent skills to refresh.
 
 ## Coordination Kit alone
 
-Coordination Kit 12.4.0 infers the project ID from the checkout and creates one
+Coordination Kit infers the project ID from the checkout and creates one
 maintainer role.
 Use the native ID of the existing conversation that owns the work. Use
 `--harness claude` for a Claude conversation.
@@ -66,7 +83,7 @@ node "$CK" --root "$PWD" project register --harness codex --native-id "${maintai
 ```
 
 Use the project's own build, checks and CI. For approval and work commands, see
-the [standalone walkthrough](https://github.com/andornaut/coordination-kit/blob/v12.4.0/docs/guides/standalone.md).
+the [standalone walkthrough](https://github.com/andornaut/coordination-kit/blob/v12.7.0/docs/guides/standalone.md).
 
 ## Delivery Kit alone
 
@@ -136,7 +153,7 @@ to bind the real operator to `maintainer`, set its worktree to `.` and set
 `operations.sample.busOwner` to `maintainer`. Use the same app-level
 `delivery-kit.json` as above. Keep local registry and runtime state out of Git.
 
-Install Delivery Kit 11.2.0 and Coordination Kit 12.4.0 in the app checkout.
+Install Delivery Kit 11.2.0 and Coordination Kit 12.7.0 in the app checkout.
 Use Delivery Kit's packaged [single-app adapter](https://github.com/andornaut/delivery-kit/blob/v11.2.0/docs/guides/single-app.md#one-app-with-coordination-kit).
 Commit the selector as `delivery-adapter.json`.
 
