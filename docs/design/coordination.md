@@ -28,3 +28,4 @@ The role catalog, startup orientation, shared tooling adoption and the work prot
 | gc-0054 | Align delivery guidance and recovery with the live workspace           | [gc-0054.md](../work/gc-0054.md) |
 | gc-0066 | Use Node 24.24.0 for coordinator source checks                         | [gc-0066.md](../work/gc-0066.md) |
 | gc-0067 | Adopt the Delivery Kit app selector bridge                             | [gc-0067.md](../work/gc-0067.md) |
+| gc-0068 | Adopt the guarded inbox recovery fix                                   | [gc-0068.md](../work/gc-0068.md) |
