@@ -1352,7 +1352,9 @@ test("messaging availability requires compatible public message CLI metadata", (
     ["10.0.0-rc.1", "missing"],
     ["11.0.0", "available"],
     ["11.0.0-rc.1", "missing"],
-    ["12.0.0", "missing"],
+    ["12.0.0", "available"],
+    ["12.0.0-rc.1", "missing"],
+    ["13.0.0", "missing"],
   ]) {
     writeFileSync(
       join(directory, "package.json"),
