@@ -357,9 +357,6 @@ test("role briefs name only coordination-kit verbs the installed commands.md lis
     "utf8",
   );
   const known = commandVerbs(reference);
-  // Coordination Kit 12.4 lists this alias in the introduction.
-  if (known.has("inbox") && reference.includes("Use `msg inbox` or `inbox`"))
-    known.add("msg inbox");
   const common = [
     "session start",
     "msg inbox",
