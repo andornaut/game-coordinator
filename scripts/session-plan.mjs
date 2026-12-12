@@ -85,9 +85,12 @@ export function identity(socket, argv) {
         }
       : null;
   }
-  if (binary === "codex" && argv[1] === "resume") {
+  if (binary === "codex") {
+    let command = 1;
+    while (["-c", "--config"].includes(argv[command])) command += 2;
+    if (argv[command] !== "resume") return null;
     const ids = argv
-      .slice(2)
+      .slice(command + 1)
       .filter((value) =>
         /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value),
       );

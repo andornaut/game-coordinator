@@ -642,6 +642,19 @@ test("resume argv contains exact ID and no new-session flag or appended prompt",
   ]);
   assert.equal(identity("/managed/socket", codex).id, id);
   assert.equal(identity("/managed/socket", codex).remoteRequested, true);
+  assert.deepEqual(
+    identity("/managed/socket", [
+      "codex",
+      "-c",
+      "check_for_update_on_startup=false",
+      ...codex.slice(1),
+    ]),
+    { harness: "codex", id, remoteRequested: true },
+  );
+  assert.equal(
+    identity("/managed/socket", ["codex", "--config", "x=1", "app-server", id]),
+    null,
+  );
   assert.equal(identity("/managed/socket", claude).id, id);
   assert.equal(identity("/socket", ["codex", "app-server"]), null);
   assert.equal(identity("/socket", ["bash", "-c", codex.join(" ")]), null);
