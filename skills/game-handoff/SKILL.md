@@ -7,7 +7,9 @@ description: Move selected game and kit roles between Claude and Codex. Prepare 
 
 `game-handoff prepare|send|complete` for `--scope ROLE|all...`. A game moves with its Art, Gameplay and Tech. App Coordinator manages the portfolio and each selected role acts from its own brief. Read `node_modules/@andornaut/coordination-kit/skills/coordination-handoff/SKILL.md` for READY, acceptance, revision-checked selection, activation and cancellation.
 
-`ck` is `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` and `dk G` is `DELIVERY_KIT_ROOT=<root> node <game>/node_modules/@andornaut/delivery-kit/dist/cli.js`, where `<root>` is the App Coordinator checkout. Never use npx. IDs, worktrees and cwd come from `.coordination-kit/registry.json`; never duplicate an owner.
+In an unenrolled workspace, `ck` is `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` and `dk G` is `DELIVERY_KIT_ROOT=<root> node <game>/node_modules/@andornaut/delivery-kit/dist/cli.js`, where `<root>` is the App Coordinator checkout. Use the ordinary registry for IDs, worktrees and cwd. Never use npx or duplicate an owner.
+
+On an admitted successor, the trusted App Coordinator owner calls `runSelectedHandoff(root, owner, argv, reply)` in `scripts/role-admission.mjs` for `session start`, `handoff open|ready|state|show|active` and `harness select`. Read the admitted registry projection through the session launcher for IDs, paths and the current revision. Use public role names and each stage's exact native binding. Use the admitted inbox and runner owner for their respective operations. Keep any stage that lacks a qualified owner path pending.
 
 Status: `ck handoff show [ID]`, `dk G status --app G`.
 

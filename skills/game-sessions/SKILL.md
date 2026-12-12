@@ -7,7 +7,9 @@ description: Recover existing game Art, Gameplay and Tech sessions and the share
 
 For exact-ID recovery and scope checks, read `node_modules/@andornaut/coordination-kit/skills/coordination-recovery/SKILL.md`. Use `game-handoff` for harness changes.
 
-`ck` is `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` and `dk G` is `DELIVERY_KIT_ROOT=<root> node <game>/node_modules/@andornaut/delivery-kit/dist/cli.js`, where `<root>` is the App Coordinator checkout. Never use npx.
+In an unenrolled workspace, `ck` is `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` and `dk G` is `DELIVERY_KIT_ROOT=<root> node <game>/node_modules/@andornaut/delivery-kit/dist/cli.js`, where `<root>` is the App Coordinator checkout. Never use npx.
+
+On an admitted successor, the trusted App Coordinator owner calls the session or startup entry with the qualified owner binding. Use its admitted registry projection to verify exact IDs and paths. Register an existing binding through `runSelectedHandoff(root, owner, ["session", "start", "--role", publicRole, "--native-id", id], reply)` in `scripts/role-admission.mjs`. Keep unqualified registry replacement, channel and runner operations pending with their owners.
 
 Bring the workspace up with `npm start` from the App Coordinator checkout, or `npm start -- --role ROLE` for selected roles. It resumes each role on its registry harness, confirms the development-channel prompt and reconciles runners managed by this workspace. Never start a role or runner by hand: a hand-started frontend lacks the delivery-kit channel, and a runner under another operator refuses departures with `caller-unbound`.
 

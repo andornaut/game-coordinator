@@ -94,7 +94,7 @@ export async function withLauncherRegistry(root, owner, legacyRead, run) {
       selected: true,
       read: (revision = null) =>
         read(owner.provider, owner.input, binding, revision),
-      status: (args) => dispatch(args),
+      dispatch: (args) => dispatch(args),
       inbox: (role, peek) =>
         dispatch([
           "msg",
@@ -162,6 +162,24 @@ export async function runSelectedStatus(root, owner, argv, reply) {
       "Selected status supports status, question list and hold list",
     );
   return withLauncherRegistry(workspace, owner, null, async (access) =>
-    reply(await access.status(args)),
+    reply(await access.dispatch(args)),
+  );
+}
+
+/** Bind supported session and handoff operations to the selected owner. */
+export async function runSelectedHandoff(root, owner, argv, reply) {
+  const workspace = realpathSync(root);
+  const args = [...argv];
+  if (!owner || typeof reply !== "function")
+    throw new Error("Selected handoff requires an in-process owner and reply");
+  const [command, subcommand] = args;
+  const allowed =
+    (command === "session" && subcommand === "start") ||
+    (command === "harness" && subcommand === "select") ||
+    (command === "handoff" &&
+      ["open", "ready", "state", "show", "active"].includes(subcommand));
+  if (!allowed) throw new Error("Unsupported selected handoff operation");
+  return withLauncherRegistry(workspace, owner, null, async (access) =>
+    reply(await access.dispatch(args)),
   );
 }
