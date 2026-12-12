@@ -20,7 +20,7 @@ Bring the workspace up with `npm start` from the App Coordinator checkout, or `n
 
 ## Resume existing sessions
 
-1. From App Coordinator run `node scripts/sessions.mjs plan --role ROLE` (repeat `--role`; `--root` selects the checkout). Planning is read-only. Slot states: `live` (exact frontend present, preserved), `missing`, `dead` (pane exited, or back at its shell with exact role, harness and ID markers), `blocked` (any other mismatch; preserve it and report).
+1. From App Coordinator run `node scripts/sessions.mjs plan` for all registered roles, or repeat `--role ROLE` to narrow the read-only inventory. Use `--root` to select a checkout. A slot is `live` when the exact frontend is present, `missing` when it has no pane or process, `dead` when its exact marked pane has exited or returned to the shell, or `blocked` when the binding is missing or ambiguous. Preserve blocked slots and report their reasons.
 2. Verify the exact native ID and cwd. `npm start -- --role ROLE` uses `sessions.mjs resume` for eligible slots without adding a prompt. Selecting Tech also reconciles that game's runner. Use `--force-rebind` for a busy runner only with the corresponding authority.
 3. On Claude, the launcher confirms only the exact "Loading development channels" prompt with option 1 selected, the role channel listed and no draft. Report any directory-trust prompt to the user.
 4. The resumed role follows the bundled session-start verification. If a recorded decision no longer has a visible form, its owner re-prompts with the same options. The record stays pending until the user explicitly answers or cancels.

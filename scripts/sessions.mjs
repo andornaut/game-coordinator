@@ -596,8 +596,8 @@ export function resumeSlot(slot, socket, handoffMarker, tmux = run) {
 }
 
 const sessionCommands = {
-  plan: "Inspect selected session slots and report blockers.",
-  check: "Inspect selected session slots and exit 1 if there are blockers.",
+  plan: "Inspect registered session slots and report blockers.",
+  check: "Inspect registered session slots and exit 1 if there are blockers.",
   brief: "Write the selected roles' startup briefs.",
   resume: "Preserve live slots and start eligible missing or dead slots.",
 };
@@ -606,7 +606,8 @@ const sessionOptions = {
   role: {
     parser: { type: "string", multiple: true },
     value: "ROLE",
-    description: "Select a registered role. Repeat to select multiple roles.",
+    description:
+      "Select a registered role. Plan and check default to all roles.",
   },
   root: {
     parser: { type: "string" },
@@ -652,9 +653,13 @@ const sessionOptions = {
 };
 
 function sessionHelp(command) {
+  const scope =
+    command === "brief" || command === "resume"
+      ? "--role ROLE"
+      : "[--role ROLE]";
   const usage = command
-    ? `Usage: sessions.mjs ${command} --role ROLE [options]`
-    : "Usage: sessions.mjs COMMAND --role ROLE [options]";
+    ? `Usage: sessions.mjs ${command} ${scope} [options]`
+    : "Usage: sessions.mjs COMMAND [--role ROLE] [options]";
   const summary = command
     ? [sessionCommands[command]]
     : [
@@ -698,7 +703,7 @@ export async function main(
   }
   if (positionals.length !== 1 || !Object.hasOwn(sessionCommands, command))
     throw new Error(
-      "Usage: sessions.mjs plan|check|brief|resume --role ROLE [options]. Run sessions.mjs --help for options.",
+      "Usage: sessions.mjs plan|check|brief|resume [--role ROLE] [options]. Run sessions.mjs --help for options.",
     );
   for (const [name, option] of Object.entries(sessionOptions)) {
     if (
@@ -712,7 +717,14 @@ export async function main(
     (ports.output ?? console.log)(sessionHelp(command));
     return;
   }
-  if (!values.role?.length) throw new Error("Select at least one --role");
+  if (
+    !values.role?.length &&
+    (command === "brief" ||
+      command === "resume" ||
+      values.harness ||
+      values.held)
+  )
+    throw new Error("Select at least one --role");
   const root = realpathSync(values.root ?? process.cwd());
   const layout = (ports.loadLayout ?? loadLayout)(root);
   return withLauncherRegistry(
@@ -744,7 +756,8 @@ async function runSessions(
   const registry = await access.read(expectedRevision);
   const catalog = loadCatalog(root);
   const options = {
-    roles: values.role,
+    roles: values.role ?? Object.keys(registry.roles),
+    includeUnbound: !values.role,
     harness: values.harness,
     held: values.held ?? false,
     config: layout.config,
@@ -791,15 +804,17 @@ async function runSessions(
   slots = slots.map((slot) => ({
     ...slot,
     tools: toolReports.get(slot.role),
-    brief: startupBrief(
-      layout,
-      registry,
-      catalog,
-      slot,
-      toolReports.get(slot.role),
-      options.held,
-      command === "brief",
-    ),
+    brief: slot.id
+      ? startupBrief(
+          layout,
+          registry,
+          catalog,
+          slot,
+          toolReports.get(slot.role),
+          options.held,
+          command === "brief",
+        )
+      : null,
   }));
   const available = await (ports.socketAvailable ?? socketAvailable)(
     socketPath,
@@ -818,7 +833,7 @@ async function runSessions(
   for (const slot of slots)
     if (!existsSync(slot.cwd) || !existsSync(slot.worktree))
       issues.push(`${slot.role}: registered root or worktree missing`);
-  for (const slot of slots.filter((s) => s.state !== "live")) {
+  for (const slot of slots.filter((s) => s.id && s.state !== "live")) {
     if (access.selected && slot.harness === "claude") {
       issues.push(
         `${slot.role}: selected Claude launch requires the admitted channel owner path`,

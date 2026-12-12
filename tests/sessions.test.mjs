@@ -1037,6 +1037,34 @@ function startupFixture(t) {
 
 const availableTools = () => ({ launchIssues: [], capabilities: [] });
 
+test("read-only planning defaults to every role and reports an unbound role", async (t) => {
+  const { root, registry: value } = startupFixture(t);
+  value.roles["game/art"].conversations = {
+    ...value.roles["game/art"].conversations,
+    claude: null,
+  };
+  writeFileSync(join(root, "var/registry.json"), JSON.stringify(value));
+  let report;
+  const ports = {
+    tools: availableTools,
+    processes: () => [],
+    panes: () => [],
+    socketAvailable: async () => true,
+    output: (text) => (report = JSON.parse(text)),
+  };
+  await main(ports, ["plan", "--root", root]);
+  assert.deepEqual(
+    report.slots.map(({ role }) => role),
+    Object.keys(value.roles).sort(),
+  );
+  const art = report.slots.find(({ role }) => role === "game/art");
+  assert.equal(art.state, "blocked");
+  assert.equal(art.id, null);
+  assert.equal(art.brief, null);
+  assert.match(art.reason, /no registered claude conversation/);
+  await assert.rejects(main(ports, ["resume", "--root", root]), /--role/);
+});
+
 test("the public coordinator key retains cross-app contacts and its exact checkpoint", (t) => {
   const { root, registry: selected, catalog } = startupFixture(t);
   selected.roles["app-coordinator"] = {

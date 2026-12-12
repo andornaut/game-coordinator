@@ -133,13 +133,28 @@ export function plan(root, registry, options, panes, processes) {
       );
     const record = registry.roles[role];
     const id = record.conversations[harness];
-    if (!id) throw new Error(`${role}: no registered ${harness} conversation`);
     const hostRoot = resolve(root, registry.host.root);
     const worktree = resolve(root, record.worktree);
     const game = options.config.games[role.split("/")[0]];
     const cwd = game ? resolve(root, game.path) : hostRoot;
     const session = `${harness}-games`;
     const name = windowName(options.config.games, role);
+    if (!id) {
+      const reason = `no registered ${harness} conversation`;
+      if (!options.includeUnbound) throw new Error(`${role}: ${reason}`);
+      return {
+        role,
+        effectiveHarness: effective,
+        harness,
+        id: null,
+        cwd,
+        worktree,
+        session,
+        name,
+        state: "blocked",
+        reason,
+      };
+    }
     const renamedCoordinator =
       role === "app-coordinator" &&
       !Object.hasOwn(registry.roles, "game-coordinator");
