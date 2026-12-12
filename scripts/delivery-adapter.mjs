@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Preserve the adapter path held by existing residents during kit updates.
-import { realpathSync } from "node:fs";
-import { isAbsolute } from "node:path";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withCoordinatorAdmission } from "./role-admission.mjs";
 
@@ -9,6 +9,7 @@ const deliveryKitPackage = new URL(
   "../node_modules/@andornaut/delivery-kit/",
   import.meta.url,
 );
+let residentRunning = false;
 
 function coordinatorRoot(root) {
   if (!root || !isAbsolute(root))
@@ -16,24 +17,65 @@ function coordinatorRoot(root) {
   return realpathSync(root);
 }
 
-/** The trusted owner supplies current custody and independent CK pins in-process. */
-export async function runSelectedDeliveryAdapter(root, owner, argv, reply) {
+async function withSelectedDeliveryKit(root, owner, run) {
   const workspace = coordinatorRoot(root);
-  return withCoordinatorAdmission(workspace, async (enrolled) => {
+  return withCoordinatorAdmission(workspace, async (enrolled, coordinator) => {
     if (!enrolled || !owner)
       throw new Error(
         "Selected delivery requires App Coordinator admission and an owner provider",
       );
-    const { runDeliverySuccessor } =
-      await import("../node_modules/@andornaut/delivery-kit/dist/role-admission.js");
-    return runDeliverySuccessor(
+    if (owner.input?.cutover?.root !== workspace)
+      throw new Error("Selected delivery owner workspace mismatch");
+    const file = join(
       workspace,
-      fileURLToPath(deliveryKitPackage),
-      owner,
-      argv,
-      reply,
+      ".coordination-kit",
+      "delivery-kit-admission.json",
     );
+    const stat = lstatSync(file, { throwIfNoEntry: false });
+    if (!stat?.isFile() || stat.nlink !== 1 || realpathSync(file) !== file)
+      throw new Error("Invalid selected Delivery Kit admission pin file");
+    const delivery = JSON.parse(readFileSync(file, "utf8"));
+    for (const field of ["directory", "epoch", "openSha256"])
+      if (delivery?.[field] !== coordinator[field])
+        throw new Error(`Selected delivery owner ${field} mismatch`);
+    const kit =
+      await import("../node_modules/@andornaut/delivery-kit/dist/role-admission.js");
+    return run(kit, workspace, fileURLToPath(deliveryKitPackage));
   });
+}
+
+/** The trusted owner supplies current custody and independent CK pins in-process. */
+export async function runSelectedDeliveryAdapter(root, owner, argv, reply) {
+  return withSelectedDeliveryKit(root, owner, (kit, workspace, packageRoot) =>
+    kit.runDeliverySuccessor(workspace, packageRoot, owner, argv, reply),
+  );
+}
+
+/** Entry for the dedicated process already owned by each app's runner. */
+export async function runSelectedAppResident(root, owner, options) {
+  return withSelectedDeliveryKit(
+    root,
+    owner,
+    async (kit, workspace, packageRoot) => {
+      if (typeof kit.runSelectedDeliveryResident !== "function")
+        throw new Error(
+          "Installed Delivery Kit lacks the selected resident entry",
+        );
+      if (residentRunning)
+        throw new Error("A selected app resident already owns this process");
+      residentRunning = true;
+      try {
+        return await kit.runSelectedDeliveryResident(
+          workspace,
+          packageRoot,
+          owner,
+          options,
+        );
+      } finally {
+        residentRunning = false;
+      }
+    },
+  );
 }
 
 if (import.meta.main) {
