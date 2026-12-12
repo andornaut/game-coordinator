@@ -4,6 +4,7 @@
 
 Coordination workspace for Ada the Navigator, Archie, Chibi and four shared kits. This repository holds shared configuration, the role catalog and operating documentation.
 
+- [Choose a setup](docs/design/architecture.md#choose-a-setup) for one app or a shared workspace.
 - [Documentation index](docs/README.md)
 - <a id="projects"></a>[Projects](docs/design/architecture.md#projects), <a id="roles"></a>[role catalog](docs/reference/roles.md) and [architecture](docs/design/architecture.md)
 - [Workspace setup](docs/guides/setup.md), <a id="delivery"></a>[delivery](docs/guides/operations.md#delivery) and <a id="delivery-control"></a>[delivery controls](docs/guides/operations.md#delivery-control)

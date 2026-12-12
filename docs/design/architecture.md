@@ -2,6 +2,50 @@
 
 How the games, shared kits and agent sessions fit together. For checkout and registration steps, see [Workspace setup](../guides/setup.md).
 
+## Choose a setup
+
+| Setup                                              | Use it when                                                                                   | What it adds                                                                                                                                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Coordination Kit                                   | One app needs durable work, decisions or agent handoffs. A single person or agent can use it. | Task tracking, optional role bindings and messaging. Keep the app's existing build and release workflow.                                                                                |
+| Coordination Kit and Delivery Kit                  | One app also needs repeatable, scheduled or ad hoc delivery.                                  | Delivery Kit gates and pushes the selected commit and observes CI. Use a standalone delivery workspace or opt into an adapter for shared authority, event ingest and review scheduling. |
+| Coordination Kit, Delivery Kit and App Coordinator | Several apps share roles, kits, policies or release oversight.                                | A single operator view for routing cross-app work, reconciling handoffs, applying shared policy and tracking delivery across apps.                                                      |
+
+[Coordination Kit standalone setup](https://github.com/andornaut/coordination-kit/blob/main/docs/guides/getting-started.md#set-up-a-standalone-project)
+and [Delivery Kit configuration](https://github.com/andornaut/delivery-kit/blob/main/docs/reference/configuration.md)
+cover the single-app paths. Delivery Kit 11 also runs on its own with `delivery-workspace.json`.
+Apps with separate owners and policies can keep separate roots even when developed concurrently.
+Game Kit and Art Kit are optional libraries for the app itself and can be used with any setup.
+
+## Responsibility boundaries
+
+| Component        | Owns                                                                                                                      | Integration contract                                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Coordination Kit | Work, messages, decisions, holds, sessions and handoffs. Review routing, briefs, guarded notifications and slot receipts. | An operator or scheduler can call `review deliver` directly. Delivery Kit can call the same command when configured.                                                                                           |
+| Delivery Kit     | Departure schedule and requests, isolated local gates, exact-commit pushes and CI/deploy observation.                     | The app supplies gate commands and CI configuration. In this workspace GitHub Actions builds and deploys to Cloudflare. A configured runner can invoke Coordination Kit for reviews and delivery event ingest. |
+| App Coordinator  | Shared workspace policy, cross-app routing and handoff review, registry administration, and delivery oversight.           | Uses Coordination Kit for records and role operations and Delivery Kit for runner control and delivery evidence. App owners implement, verify and integrate changes.                                           |
+| Game Kit         | Shared game runtime, input, layout, Phaser adapters and build integrations.                                               | Games import the pieces they need. Their owners keep product design, content and configuration in the app repository.                                                                                          |
+
+Give each review route one caller. This workspace already uses a Delivery Kit runner to
+trigger the hourly review. A standalone Coordination Kit installation can use an operator
+invocation or an existing scheduler. The optional delivery adapter is the seam for
+integrated operation. A workspace root selects either standalone delivery or an adapter.
+The current games workspace pins Delivery Kit 10.0.3 and uses its existing Coordination
+Kit integration. The Delivery Kit 11 adapter path is available for a future rollout.
+
+## Coordinator naming and migration
+
+**App Coordinator** is the recommended product name. Its scope is a shared portfolio
+of apps. Coordination Kit already handles coordination among agents, including inside a
+single app. This repository, its active role and its runtime identifiers currently use
+`game-coordinator`.
+
+1. Document the tiers and ownership first. Keep game-specific roles, policy and schedules in this workspace's configuration and policy docs.
+2. Qualify the single-app Coordination Kit plus Delivery Kit setup independently. Exercise standalone delivery and, separately, the optional adapter path for one role. Check ownership, review routing and exact-commit delivery.
+3. Before a live rename, inventory repository and package names, checkout paths, configuration and launchers, the registry and role catalog, grants, routes, runner pins, and old role references in handoffs, work and messages. Qualify a migration that preserves existing references, state and authority.
+4. Move live identities at an operator-reviewed boundary. Verify session binding, message handling, a genuine scheduled review and exact delivery before retiring compatibility paths.
+
+## Current game workspace
+
 ```text
                           game-coordinator role
           routing, scheduled reviews, shared policy, status audit
@@ -32,7 +76,7 @@ How the games, shared kits and agent sessions fit together. For checkout and reg
 | Ada the Navigator | [ada-the-navigator](https://github.com/andornaut/ada-the-navigator) | Game                                                           |
 | art-kit           | [art-kit](https://github.com/andornaut/art-kit)                     | Raster, frame, font and Aseprite export primitives             |
 | game-kit          | [game-kit](https://github.com/andornaut/game-kit)                   | Shared TypeScript runtime, input, layout and Phaser adapters   |
-| delivery-kit      | [delivery-kit](https://github.com/andornaut/delivery-kit)           | Scheduled and ad hoc delivery, plus scheduled reviews          |
+| delivery-kit      | [delivery-kit](https://github.com/andornaut/delivery-kit)           | Scheduled and ad hoc delivery, with optional review triggers   |
 | coordination-kit  | [coordination-kit](https://github.com/andornaut/coordination-kit)   | Role registry, coordination store, messaging, harness adapters |
 
 Games consume kits as dev dependencies pinned to GitHub release tarballs.
