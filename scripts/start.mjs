@@ -11,6 +11,7 @@ import {
   resolveConversation,
   resolveHarness,
 } from "@andornaut/coordination-kit/build/registry";
+import { withCoordinatorAdmission } from "./role-admission.mjs";
 import { resolveSessionRole } from "./session-plan.mjs";
 import { main as sessions } from "./sessions.mjs";
 
@@ -490,6 +491,12 @@ export async function main(overrides = {}, argv = process.argv.slice(2)) {
     return 0;
   }
   const root = realpathSync(options.root ?? process.cwd());
+  return withCoordinatorAdmission(root, () =>
+    startWorkspace(ports, root, options),
+  );
+}
+
+async function startWorkspace(ports, root, options) {
   const layout = ports.loadLayout(root);
   const registry = ports.readRegistry(layout);
   const roles = selectRoles(registry, options.roles);

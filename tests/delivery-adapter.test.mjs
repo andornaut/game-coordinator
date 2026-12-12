@@ -109,6 +109,18 @@ function json(result) {
   return JSON.parse(result.stdout);
 }
 
+test("an adapter with a mismatched admission build cannot reach the workspace", (t) => {
+  const { root, run } = fixture(t);
+  writeFileSync(
+    join(root, ".coordination-kit", "app-coordinator-admission.json"),
+    JSON.stringify({ schema: 1, buildSha256: "0".repeat(64) }),
+  );
+  const result = run(["workspace", "--json"]);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /role admission build pin mismatch/);
+});
+
 test("the adapter preserves sibling app paths, existing bus paths and report role checks", (t) => {
   const { root, repo, configFile, registry, reports, write, run } = fixture(t);
   const result = json(run(["workspace", "--json"]));

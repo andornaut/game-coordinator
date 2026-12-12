@@ -23,6 +23,7 @@ import {
   readRegistry,
 } from "@andornaut/coordination-kit/build/registry";
 import { resolveCodexControlSocket } from "@andornaut/coordination-kit/build/shared";
+import { withCoordinatorAdmission } from "./role-admission.mjs";
 import {
   catalogHash,
   loadCatalog,
@@ -670,6 +671,12 @@ export async function main(ports = {}, argv = process.argv.slice(2)) {
   }
   if (!values.role?.length) throw new Error("Select at least one --role");
   const root = realpathSync(values.root ?? process.cwd());
+  return withCoordinatorAdmission(root, () =>
+    runSessions(ports, root, values, command),
+  );
+}
+
+async function runSessions(ports, root, values, command) {
   const socketPath = controlSocket();
   const layout = (ports.loadLayout ?? loadLayout)(root);
   const registry = readRegistry(layout);
