@@ -5,7 +5,7 @@ description: Move selected game and kit roles between Claude and Codex. Prepare 
 
 # Game handoff
 
-`game-handoff prepare|send|complete` for `--scope ROLE|all...`. A game moves with its Art, Gameplay and Tech. App Coordinator runs every step. Other roles get their part as a stored message (`ck msg send`) and run the verbs in their brief.
+`game-handoff prepare|send|complete` for `--scope ROLE|all...`. A game moves with its Art, Gameplay and Tech. App Coordinator manages the portfolio and each selected role acts from its own brief. Read `node_modules/@andornaut/coordination-kit/skills/coordination-handoff/SKILL.md` for READY, acceptance, revision-checked selection, activation and cancellation.
 
 `ck` is `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` and `dk G` is `DELIVERY_KIT_ROOT=<root> node <game>/node_modules/@andornaut/delivery-kit/dist/cli.js`, where `<root>` is the App Coordinator checkout. Never use npx. IDs, worktrees and cwd come from `.coordination-kit/registry.json`; never duplicate an owner.
 
@@ -15,17 +15,9 @@ Launch every session, including the incoming App Coordinator, through `npm start
 
 ## prepare (source)
 
-1. `ck handoff open --scope ... --to claude|codex`.
-2. `ck msg send` each in-scope role this checklist. Each role completes it, then runs `ck handoff ready`, which sets its role hold:
-   - approved work integrated into `main`; unfinished work on a named branch (record name and SHA), never discarded; parent-owned workers merged and removed, or parked by branch and SHA;
-   - kits: never stop mid-release (tag, assets, verification and tag CI all done, or nothing pushed); record the last tag and SHA and any candidate (SHA, archive sha256);
-   - link each required input to its exact accessible revision, published digest, or evidence record. Transfer a payload only when the target cannot use a reference and has a verified current need. Record the owner and next boundary under the [coordination storage rule](../../docs/guides/operations.md#coordination-storage);
-   - record consumer adoption waits and who owes what;
-   - close or retain inbox items; record unanswered questions with `ck question open` and holds with `ck hold set`; preserve each pending question's exact text, options, recommendation and durable reference so the new owner can re-prompt in its new conversation;
-   - release containers, workers and scratch; list operator-only leftovers with their command;
-   - update `current.md`: state, branches, open work, next action.
-3. Open questions do not block prepare; report prompts that hold a role. When every role is ready, deliver first: for each game whose local `main` is ahead of `origin/main`, `dk G request --app G --id ID` and wait for its COMPLETE (red goes to its Tech; a user pause stands). Then `dk G runner stop --app G` (waits for idle and drained). The review host stops last; report that reviews pause. Sessions cancel loops and crons they own.
-4. `ck handoff state prepared --id ID`. Source sessions stay idle for rollback. Prepare ends here: send runs only on a new user request, never on a schedule or quota reset.
+1. Use the generic READY procedure. Before recording READY, each owner integrates checked work, parks unfinished work and workers by branch and SHA, records consumer adoption waits, and releases unused containers and scratch. Kit owners finish the current release boundary or park the exact candidate with its SHA and archive digest. Preserve exact prompt options and recommendations. Link source revisions and evidence through the [coordination storage rule](../../docs/guides/operations.md#coordination-storage).
+2. When every selected role is READY, request authorized delivery for each selected game whose `main` is ahead of `origin/main` using `dk G request --app G --id ID`. Wait for COMPLETE, route red checks to Tech and preserve delivery pauses. Stop selected runners at idle, drained boundaries with `dk G runner stop --app G`, review host last. Report the review pause and stop handoff-owned loops.
+3. Record `prepared` and leave source sessions idle for rollback. Send requires a separate user request.
 
 ### Recovery prepare (source cannot act)
 
@@ -48,10 +40,9 @@ When a source session cannot run its checklist (quota exhausted, crashed, unreac
 
 Verify every target role’s exact identity and acceptance using the [handoff procedure](../../docs/guides/operations.md#verify-and-complete-a-handoff). Obtain that acceptance before selecting the target harness.
 
-1. The currently bound App Coordinator reads the revision and runs `ck harness select --harness TARGET --expected-revision N --role R|--app G` for the scope. If App Coordinator is transferring, its source runs the selection after collecting the target acceptance evidence. The new coordinator runs `ck session start` after selection.
-2. `ck msg send` each selected peer its complete checklist, which also wakes it. Read `current.md`, run `ck session start`, and verify `main` against `origin/main` and kit tags and candidates against stored artifacts. Re-prompt recorded unanswered questions as in [game-sessions](../game-sessions/SKILL.md#resume-existing-sessions). Run `ck handoff active` for the exact handoff ID to release its hold, tell dependants who owns the work, and resume independent approved work. The new coordinator handles its own activation directly.
-3. Start or rebind each game's runner as its target Tech operator with `npm start -- --role G/tech` (add `--force-rebind` for a runner that is not idle). A runner still carrying the source operator's ID refuses departures and reviews with `caller-unbound`. `status` must show one lock holder and a supported coordinator CLI. The next :30 review confirms coverage.
-4. After all selected roles are active, use the [source closeout procedure](../../docs/guides/operations.md#verify-and-complete-a-handoff) to notify the outgoing coordinator, collect exit evidence and verify each source frontend ended. After a recovery prepare, exit each idle source frontend with `/quit` and record the exit evidence yourself. Run `ck handoff state completed --id ID` for each handoff after verification. Retain a compact outcome and canonical links, then remove generated transfer payloads once their consumers finish.
+1. Follow the generic selection and activation procedure. If App Coordinator transfers, its source selects after target acceptance, and its target registers after selection. Send the activation checklist through the durable store. Each target checks `main` against `origin/main`, verifies relevant kit tags and candidates, and re-prompts recorded unanswered questions as in [game-sessions](../game-sessions/SKILL.md#resume-existing-sessions).
+2. Start or rebind selected runners with `npm start -- --role G/tech` under each target Tech operator at its authorized boundary. Verify one lock holder, a supported coordinator CLI and the next genuine :30 review.
+3. Follow the [source closeout procedure](../../docs/guides/operations.md#verify-and-complete-a-handoff) for exit receipts and completion. Retain a compact outcome and canonical links, then remove generated transfer payloads once their consumers finish.
 
 ## Rollback (before completed)
 
