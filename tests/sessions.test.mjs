@@ -107,6 +107,35 @@ test("selection is explicit, sorted and uses each effective harness", () => {
   );
 });
 
+test("the renamed coordinator preserves only its verified live predecessor pane", () => {
+  const selected = structuredClone(registry);
+  selected.roles["app-coordinator"] = selected.roles["game-coordinator"];
+  delete selected.roles["game-coordinator"];
+  const request = { ...options, roles: ["app-coordinator"] };
+  const predecessor = { ...pane, name: "game-coordinator" };
+  const [same] = plan("/repo", selected, request, [predecessor], [frontend]);
+  assert.equal(same.state, "live");
+  assert.equal(same.pane, pane.pane);
+  assert.equal(same.missingMarkers, true);
+
+  const [wrong] = plan(
+    "/repo",
+    selected,
+    request,
+    [{ ...predecessor, id: target }],
+    [frontend],
+  );
+  assert.equal(wrong.state, "blocked");
+  const [dead] = plan(
+    "/repo",
+    selected,
+    request,
+    [{ ...predecessor, dead: true, frontends: [] }],
+    [],
+  );
+  assert.equal(dead.state, "blocked");
+});
+
 test("canonical native roots differ from role worktrees for games and kits", () => {
   const value = structuredClone(registry);
   value.roles["art-kit"] = {
@@ -1007,6 +1036,29 @@ function startupFixture(t) {
 }
 
 const availableTools = () => ({ launchIssues: [], capabilities: [] });
+
+test("the public coordinator key retains cross-app contacts and its exact checkpoint", (t) => {
+  const { root, registry: selected, catalog } = startupFixture(t);
+  selected.roles["app-coordinator"] = selected.roles["game-coordinator"];
+  delete selected.roles["game-coordinator"];
+  const layout = loadLayout(root);
+  const request = { ...options, roles: ["app-coordinator"] };
+  const [current] = plan(root, selected, request, [], []);
+  const brief = startupBrief(
+    layout,
+    selected,
+    catalog,
+    current,
+    availableTools(),
+    true,
+    true,
+  );
+  const text = readFileSync(brief.path, "utf8");
+  assert.match(text, /^Role: app-coordinator /m);
+  assert.match(text, /^Checkpoint: .*app-coordinator\/current\.md/m);
+  assert.match(text, /^Roles .*game\/art/m);
+  assert.match(text, /CK handoff open\|state/);
+});
 
 test("tool discovery separates required launch failures from optional native capabilities", (t) => {
   const { root } = startupFixture(t);

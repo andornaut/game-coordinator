@@ -44,7 +44,7 @@ const rows = storageRows();
 const { allocatedBytes } = rows.find(({ directory }) => directory === "");
 const owners = rows
   .filter(({ directory }) =>
-    /^(?:game-coordinator|(?:games|kits)\/[^/]+)$/.test(directory),
+    /^(?:(?:app|game)-coordinator|(?:games|kits)\/[^/]+)$/.test(directory),
   )
   .sort((left, right) => right.allocatedBytes - left.allocatedBytes);
 

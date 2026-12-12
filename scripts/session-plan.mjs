@@ -140,13 +140,22 @@ export function plan(root, registry, options, panes, processes) {
     const cwd = game ? resolve(root, game.path) : hostRoot;
     const session = `${harness}-games`;
     const name = windowName(options.config.games, role);
+    const renamedCoordinator =
+      role === "app-coordinator" &&
+      !Object.hasOwn(registry.roles, "game-coordinator");
+    const previousMarker = (pane) =>
+      renamedCoordinator &&
+      pane.role === "game-coordinator" &&
+      pane.harness === harness &&
+      pane.id === id;
     const relevant = panes.filter(
       (p) =>
         (p.role === role && p.harness === harness) ||
         p.id === id ||
         (p.session === session &&
           (p.name === name ||
-            (role === "game-coordinator" && p.name === role))) ||
+            ((role === "game-coordinator" || renamedCoordinator) &&
+              p.name === "game-coordinator"))) ||
         p.frontends.some((f) => f.harness === harness && f.id === id),
     );
     const owners = processes.filter(
@@ -195,7 +204,7 @@ export function plan(root, registry, options, panes, processes) {
         matching.length === 1 &&
         !conflicting &&
         (!p.id || p.id === id) &&
-        (!p.role || p.role === role) &&
+        (!p.role || p.role === role || previousMarker(p)) &&
         (!p.harness || p.harness === harness)
           ? "live"
           : "blocked";
@@ -228,7 +237,10 @@ export function plan(root, registry, options, panes, processes) {
         : {}),
       ...(reason ? { reason } : {}),
       ...(state === "live"
-        ? { missingMarkers: !live[0].role || !live[0].harness || !live[0].id }
+        ? {
+            missingMarkers:
+              live[0].role !== role || !live[0].harness || !live[0].id,
+          }
         : {}),
       ...(relevant[0] ? { pane: relevant[0].pane } : {}),
       ...(state === "dead" && !relevant[0].dead ? { shell: true } : {}),

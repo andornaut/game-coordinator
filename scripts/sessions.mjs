@@ -58,13 +58,15 @@ export function startupBrief(
   write = false,
 ) {
   const { root, config, registryFile, varDir } = layout;
+  const coordinator =
+    roleContract(catalog, slot.role).type === "app-coordinator";
   const contacts = [];
   const unavailableContacts = [];
   for (const role of Object.keys(registry.roles)
     .sort()
     .filter(
       (role) =>
-        slot.role === "game-coordinator" ||
+        coordinator ||
         !role.includes("/") ||
         (slot.role.includes("/") &&
           role.split("/")[0] === slot.role.split("/")[0]),

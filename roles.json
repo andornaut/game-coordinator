@@ -116,7 +116,7 @@
       "handoffs": [
         "Give Tech precise approved behavior and acceptance cases",
         "Pair design-document updates with implementation and reconcile superseded rules into a consistent current specification",
-        "Route reusable contracts to game-kit and global policy questions to game-coordinator"
+        "Route reusable contracts to game-kit and global policy questions to App Coordinator"
       ],
       "tools": {
         "required": ["repository", "git", "role-messaging"],
@@ -136,7 +136,7 @@
         "After confirmed operational transfer, no queue admission, runner mutation or delivery reporting authority"
       ],
       "handoffs": [
-        "Give game-coordinator the reviewed exact-revision delivery approval and blockers",
+        "Give App Coordinator the reviewed exact-revision delivery approval and blockers",
         "Route reusable source defects to the owning kit; verify game interactions and adoption"
       ],
       "tools": {
@@ -214,7 +214,7 @@
         "Never create runners, restart owners or change routing without scoped authorization"
       ],
       "handoffs": [
-        "Give game-coordinator and Tech checked packages, exact APIs, pins and capability limits"
+        "Give App Coordinator and Tech checked packages, exact APIs, pins and capability limits"
       ],
       "tools": {
         "required": ["repository", "git", "role-messaging"],
@@ -239,14 +239,14 @@
         "Never create runners, restart owners or change routing without scoped authorization"
       ],
       "handoffs": [
-        "Give delivery-kit, game-coordinator and Tech checked packages, exact APIs, pins and capability limits"
+        "Give delivery-kit, App Coordinator and Tech checked packages, exact APIs, pins and capability limits"
       ],
       "tools": {
         "required": ["repository", "git", "role-messaging"],
         "whenNeeded": ["isolated-checks", "native-session", "registry"]
       }
     },
-    "game-coordinator": {
+    "app-coordinator": {
       "name": "App Coordinator",
       "scope": "shared",
       "purpose": "Coordinate roles, policy, decisions and approved delivery across the workspace. Use the exact registered role key for coordination commands.",

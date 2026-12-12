@@ -57,8 +57,12 @@ test("role contracts resolve game ownership and shared kits without guessing unk
     "game-kit",
     "delivery-kit",
     "coordination-kit",
-    "game-coordinator",
+    "app-coordinator",
   ]);
+  assert.equal(
+    roleContract(catalog, "game-coordinator").type,
+    "app-coordinator",
+  );
   for (const type of ["art", "gameplay", "tech"]) {
     assert.equal(roleContract(catalog, `Any_game.v2/${type}`).type, type);
     assert.equal(roleContract(catalog, type).scope, "game");
@@ -262,6 +266,7 @@ const roles = [
   "delivery-kit",
   "coordination-kit",
   "game-coordinator",
+  "app-coordinator",
 ];
 const retired =
   /\bepochs?\b|enrol|receipt|\bledger\b|accounting|\bmessage (?:send|dispatch|status|reconcile|retire-spool)\b|\binbox (?:snapshot|ack)\b|\bprotocol (?:boundary|claim|work)|\bnpx\b/i;
@@ -315,12 +320,12 @@ test("every role brief stays within 60 lines and 4 KB with long absolute paths",
       ["art", "gameplay", "tech"].map((type) => `${game}/${type}`),
     ),
   ];
-  // sessions.mjs gives game-coordinator every role, a game role the shared roles plus its own game, a kit the shared roles.
+  // The coordinator sees every role. Other roles see their own app and shared contacts.
   const visible = (role) =>
     contacts
       .filter(
         (name) =>
-          role === "game-coordinator" ||
+          ["game-coordinator", "app-coordinator"].includes(role) ||
           !name.includes("/") ||
           (["art", "gameplay", "tech"].includes(role) &&
             name.startsWith(`${games[0]}/`)),
@@ -384,10 +389,9 @@ test("role briefs name only coordination-kit verbs the installed commands.md lis
   ];
   for (const role of roles) {
     const verbs = briefVerbs(renderBrief(catalog, { ...context, role }));
-    const expected =
-      role === "game-coordinator"
-        ? [...common, "handoff open", "handoff state"]
-        : common;
+    const expected = ["game-coordinator", "app-coordinator"].includes(role)
+      ? [...common, "handoff open", "handoff state"]
+      : common;
     assert.deepEqual([...verbs].sort(), [...expected].sort(), role);
     for (const verb of verbs) assert.ok(known.has(verb), `${role}: ${verb}`);
   }

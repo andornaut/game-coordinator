@@ -11,7 +11,7 @@ const types = [
   "game-kit",
   "delivery-kit",
   "coordination-kit",
-  "game-coordinator",
+  "app-coordinator",
 ];
 const roleDocsPath = "docs/reference/roles.md";
 const text = (value) =>
@@ -105,7 +105,8 @@ export function roleContract(catalog, role) {
   validate(catalog);
   if (!text(role)) throw new Error("Role is required");
   const match = /^([^/\r\n]+)\/(art|gameplay|tech)$/.exec(role);
-  const type = match?.[2] ?? role;
+  const type =
+    match?.[2] ?? (role === "game-coordinator" ? "app-coordinator" : role);
   if (
     !Object.hasOwn(catalog.roles, type) ||
     (role.includes("/") && match === null)
@@ -221,16 +222,24 @@ export function renderBrief(catalog, context) {
     return `${path.slice(prefix.length)}${name ? ` under ${name}` : ""}`;
   };
   const handoff =
-    contract.type === "game-coordinator"
+    contract.type === "app-coordinator"
       ? "`CK handoff open|state|ready|active|show`"
-      : "`CK handoff ready|active|show`; only game-coordinator opens handoffs and sets state";
+      : "`CK handoff ready|active|show`. App Coordinator opens handoffs and sets state";
   const peers = [
-    "game-coordinator",
+    "app-coordinator",
     "art-kit",
     "game-kit",
     "delivery-kit",
     "coordination-kit",
-  ].filter((type) => type !== contract.type);
+  ]
+    .filter((type) => type !== contract.type)
+    .map((type) =>
+      type === "app-coordinator"
+        ? (contacts.find(({ role }) =>
+            ["app-coordinator", "game-coordinator"].includes(role),
+          )?.role ?? type)
+        : type,
+    );
   return [
     `Role: ${context.role} (${context.harness}); conversation ${context.id}; registry revision: ${context.registryRevision}.`,
     // Every verb takes the coordinator from the environment; work verbs read --root as the repository.
