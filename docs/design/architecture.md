@@ -4,14 +4,15 @@ How the games, shared kits and agent sessions fit together. For checkout and reg
 
 ## Choose a setup
 
-| Setup                                              | Use it when                                                                                   | What it adds                                                                                                                                         |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Coordination Kit                                   | One app needs durable work, decisions or agent handoffs. A single person or agent can use it. | Task tracking, optional role bindings and messaging. Keep the app's existing build and release workflow.                                             |
-| Coordination Kit and Delivery Kit                  | One app also needs repeatable, scheduled or ad hoc delivery.                                  | Delivery Kit gates and pushes the selected commit and observes CI. An adapter shares authority and can integrate event ingest and review scheduling. |
-| Coordination Kit, Delivery Kit and App Coordinator | Several apps share roles, kits, policies or release oversight.                                | A single operator view for routing cross-app work, reconciling handoffs, applying shared policy and tracking delivery across apps.                   |
+| Setup                                              | Use it when                                                     | What it adds                                                                                                           |
+| -------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Coordination Kit                                   | A repository needs durable work, decisions or agent handoffs.   | Task tracking, optional role bindings and messaging. The app keeps its existing build and release workflow.            |
+| Delivery Kit                                       | One or more apps need delivery lanes without an agent registry. | One lane per configured app. Each lane has its own schedule, gate commands, required CI and deployment policy.         |
+| Coordination Kit and Delivery Kit                  | An app needs collaboration and repeatable delivery.             | The delivery adapter uses registered operators and can send delivery events and scheduled reviews to Coordination Kit. |
+| Coordination Kit, Delivery Kit and App Coordinator | Several apps share roles, kits, policies or release oversight.  | A shared operator view for routing cross-app work, reconciling handoffs, applying policy and tracking delivery.        |
 
-The [single-app guide](../guides/single-app.md) covers both single-app paths.
-Delivery Kit 11 also runs on its own with `delivery-workspace.json`.
+The [single-app guide](../guides/single-app.md) covers either kit alone and both
+kits together. A solo maintainer can use the full single-app setup.
 Apps with separate owners and policies can keep separate roots even when developed concurrently.
 Game Kit and Art Kit are optional libraries for the app itself and can be used with any setup.
 
@@ -33,6 +34,24 @@ public registry and review contracts the adapter uses. App Coordinator selects t
 adapter and supplies the shared app configuration and operator grants.
 The App Coordinator checkout pins Delivery Kit 11.2.0 and uses a stable adapter
 path so each game runner can adopt the release at its own checked cutover.
+
+### Interface rules
+
+- Coordination Kit works without a delivery runner. The workspace config and
+  registry specify its roles. A review route can use an operator invocation or a
+  configured caller.
+- Delivery Kit's `delivery-workspace.json` supplies standalone lanes and each
+  repo's `delivery-kit.json` configures its checks and delivery. The operator
+  account runs the lanes. The app's implementation language is independent of
+  the tool runtime.
+- To compose the kits, select Delivery Kit's packaged adapter with
+  `delivery-adapter.json`. It reads the Coordination Kit workspace, validates
+  the selected operator's app grants and calls the public review and event
+  commands. A one-app workspace can use this interface without defining any
+  shared coordinator role.
+- Put shared policies and cross-app orchestration in App Coordinator. Keep
+  reusable single-app session, status, handoff and delivery commands in the
+  kits that own them.
 
 ## Coordinator naming and migration
 

@@ -4,6 +4,11 @@ Run these commands from the app's primary Git checkout. Use the verified
 release archives for Coordination Kit and Delivery Kit and set `CK` and `DK`
 to the corresponding CLI file paths. Only install the kits the app uses.
 
+Choose Coordination Kit for work and agent collaboration, Delivery Kit for
+delivery lanes, or both to share role grants, delivery events and reviews.
+These setups work in a single Git checkout. App Coordinator adds oversight
+when apps share owners or policies.
+
 ## Install the tools
 
 Use Node 24.21.0 or newer to run the CLIs. The app keeps its own language and
@@ -53,6 +58,8 @@ Delivery Kit 11 reads its own workspace config. Commit
 `delivery-workspace.json` in the checkout with the app at `.`. This mode
 requires a root without `coordination-kit.json` or the legacy `config.json`.
 Use the integrated setup below when the same checkout uses both kits.
+Each additional app can declare its own path in the workspace and its own
+`delivery-kit.json`. The same runner commands select each lane independently.
 
 ```json
 {

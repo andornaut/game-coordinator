@@ -2,10 +2,14 @@
 
 [![Source checks](https://github.com/andornaut/game-coordinator/actions/workflows/source.yml/badge.svg)](https://github.com/andornaut/game-coordinator/actions/workflows/source.yml)
 
-App Coordinator manages shared policy, roles and delivery across applications. This repository configures it for Ada the Navigator, Archie, Chibi and four shared kits. The checkout and operational role key are `game-coordinator`.
+App Coordinator manages shared policy, roles and delivery across applications.
+For one app, use Coordination Kit for collaboration, Delivery Kit for delivery
+lanes, or both together. This repository manages Ada the Navigator, Archie,
+Chibi and four shared kits. The checkout and operational role key are
+`game-coordinator`.
 
 - [Choose a setup](docs/design/architecture.md#choose-a-setup) for one app or a shared workspace.
-- [Set up one app](docs/guides/single-app.md) with Coordination Kit and optional Delivery Kit.
+- [Set up one app](docs/guides/single-app.md) with either kit or both.
 - [Documentation index](docs/README.md)
 - <a id="projects"></a>[Projects](docs/design/architecture.md#projects), <a id="roles"></a>[role catalog](docs/reference/roles.md) and [architecture](docs/design/architecture.md)
 - [Workspace setup](docs/guides/setup.md), <a id="delivery"></a>[delivery](docs/guides/operations.md#delivery) and <a id="delivery-control"></a>[delivery controls](docs/guides/operations.md#delivery-control)
