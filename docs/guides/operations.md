@@ -55,6 +55,25 @@ whose operator binding and agent socket match.
    launch arguments and operator binding. Preserve the desired delivery
    control, review route and schedule. Confirm the next normal scheduled slot.
 
+### Diagnose a stalled remote-head check
+
+If a departure stays in checking before the attempt is captured, inspect the
+existing Git and SSH children first. Reproduce the read with a short deadline,
+using the same checkout, remote and SSH agent socket as the resident. For the
+workspace launcher, the configured socket is `/run/user/<uid>/gcr/ssh`.
+
+```bash
+SSH_AUTH_SOCK="/run/user/$(id -u)/gcr/ssh" \
+  timeout 8s git -C "$APP_CHECKOUT" ls-remote --exit-code origin refs/heads/main
+```
+
+A successful shell lookup with a different socket only verifies that shell's
+authentication path. Exit 124 means the probe timed out. The read-only probe
+leaves the existing attempt and delivery control in place. A Delivery Kit
+remote-head timeout can release the departure lock after a fetch failure.
+Verify that the configured authentication path responds before replacing an
+affected resident, and use the idle and drained boundary above.
+
 ## Role messaging
 
 All roles, in Claude and Codex, use the coordination-kit CLI installed in the primary App Coordinator checkout and pass that checkout's absolute root, including from a game or kit worktree. Invoke it as `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root> ...`, never through `npx`. Follow the [communication and recipient guards](../design/game-policies.md#communication).
