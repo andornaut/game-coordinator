@@ -83,7 +83,7 @@ if (import.meta.main) {
     const [, , rootFlag, root, command] = process.argv;
     const workspace = coordinatorRoot(rootFlag === "--root" ? root : null);
     await withCoordinatorAdmission(workspace, async (enrolled) => {
-      if (enrolled && ["--version", "review", "events"].includes(command))
+      if (enrolled && command !== "workspace")
         throw new Error(
           "Selected delivery requires an in-process owner provider",
         );
