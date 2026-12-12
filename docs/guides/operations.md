@@ -106,7 +106,7 @@ Pull your inbox at startup, on a wake and at each safe work boundary. After an a
 
 Use `harness doctor --role ROLE` to check the route and managed endpoint without sending. Session startup, `codex ready`, diagnostics and wakes use the same managed socket when no override is set. Invalid overrides fail closed. A readiness probe does not establish native question clearance.
 
-Send a note to game-coordinator. In the recipient session, read and close it.
+Send a note to the App Coordinator using its current registry key. In the recipient session, read and close it.
 
 ```bash
 COORDINATOR_ROOT=/absolute/path/to/game-coordinator
@@ -119,7 +119,7 @@ node "$CK" --root "$COORDINATOR_ROOT" msg done ID --work ck-0017
 
 ## Monitoring
 
-Delivery Kit records the scheduled review once per hour at :30 in America/Toronto and delivers bus events as they happen. The stored brief summarizes the selected review route. Quiet slots create no inbox notice or wake. A new actionable finding sends a reference to the owner who can act, or to game-coordinator if it needs routing. Inspect the recorded slot with `review show --app ID --slot ISO_TIMESTAMP` using the review host's ID. Game-coordinator works with owners to reconcile the workspace, including independent work.
+Delivery Kit records the scheduled review once per hour at :30 in America/Toronto and delivers bus events as they happen. The stored brief summarizes the selected review route. Quiet slots create no inbox notice or wake. A new actionable finding sends a reference to the owner who can act, or to the App Coordinator if it needs routing. Inspect the recorded slot with `review show --app ID --slot ISO_TIMESTAMP` using the review host's ID. The App Coordinator works with owners to reconcile the workspace, including independent work.
 
 Coordination Kit 11.2.1 surfaces eligible unread work at existing review and
 question resolution boundaries. Pending questions still guard their owners.
@@ -217,7 +217,7 @@ paths until their consumers finish.
 
 Each role keeps its exact conversation IDs and one shared edit worktree. Native cwd stays at the game root, or the App Coordinator checkout for shared roles. Every role's window belongs in `codex-games` or `claude-games`. A game role's window is the first word of the game's `coordination-kit.json` name plus the role (`ada-tech`, `archie-art`, `chibi-gameplay`). The coordinator uses `app-coordinator`. Kit windows use their registered role names. Windows are alphabetical. Moving windows preserves processes and does not activate a role.
 
-The coordination-kit registry resolves each role through its optional harness override, otherwise the registry default. Handoffs select explicit games and any included kit or game-coordinator roles. Unselected roles retain their existing owners.
+The coordination-kit registry resolves each role through its optional harness override, otherwise the registry default. Handoffs select explicit games and any included kit roles or the App Coordinator. Unselected roles retain their existing owners.
 
 ### Start the workspace
 
@@ -225,7 +225,7 @@ Run `npm start` from the App Coordinator checkout to bring the workspace up. It 
 
 ```bash
 npm start
-npm start -- --role game-coordinator --role art-kit
+npm start -- --role app-coordinator --role art-kit
 npm start -- --harness claude
 ```
 
@@ -246,7 +246,7 @@ Start reads only the operator and agent socket variables from a runner's environ
 
 ### Inspect and resume
 
-Run from game-coordinator, or pass `--root` with its authoritative checkout. Select each role explicitly.
+Run from the primary App Coordinator checkout or pass its path with `--root`. Select each role explicitly.
 
 ```bash
 node scripts/sessions.mjs plan --role app-coordinator --role art-kit

@@ -102,12 +102,12 @@ Games consume kits as dev dependencies pinned to GitHub release tarballs.
 
 ## Roles and sessions
 
-Every game has three permanent roles, Art, Gameplay and Tech. Each kit has one role, and game-coordinator is one more. Each role is a long-running agent session (Claude or Codex) with its own Git worktree in the owning repository's ignored `.worktrees/` directory.
+Every game has three permanent roles, Art, Gameplay and Tech. Each kit has one role, and the workspace has one App Coordinator. Each role is a long-running agent session (Claude or Codex) with its own Git worktree in the owning repository's ignored `.worktrees/` directory.
 
 - Art and Gameplay design and build within their scope on their own branches.
-- Tech owns the game's `main`, integrates reviewed work and supplies checked source and pins. After a verified transfer, game-coordinator owns approved bus operations and the resident runner executes delivery.
+- Tech owns the game's `main`, integrates reviewed work and supplies checked source and pins. After a verified transfer, the App Coordinator owns approved bus operations and the resident runner executes delivery.
 - Kit roles own their kit's source, interfaces, checks and releases.
-- game-coordinator owns shared policy, routing, the registry, the scheduled reviews and the status audit. It coordinates; it does not implement game or kit work.
+- The App Coordinator owns shared policy, routing, the registry, the scheduled reviews and the status audit. It coordinates; it does not implement game or kit work.
 
 Substantive work goes to short-lived workers, each in its own worktree and branch. The parent role reviews and integrates their results.
 
@@ -115,7 +115,7 @@ The [role catalog](../reference/roles.md), generated from `roles.json`, is the a
 
 ## coordination-kit: how roles talk and keep records
 
-[coordination-kit](https://github.com/andornaut/coordination-kit) is the common contract every role uses through one CLI installed in the primary game-coordinator checkout, invoked as `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>`. Every caller passes that checkout as the explicit root from any working directory.
+[coordination-kit](https://github.com/andornaut/coordination-kit) is the common contract every role uses through one CLI installed in the primary App Coordinator checkout, invoked as `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>`. Every caller passes that checkout as the explicit root from any working directory.
 
 - **Registry.** `.coordination-kit/registry.json` maps each role name to its current conversation per harness and its worktree. Senders always address roles by name. Every send resolves the recipient's current conversation, so a relaunched or transferred session keeps receiving messages without changes elsewhere. The effective registry binding fences role writes. The [messaging guide](../guides/operations.md#role-messaging) covers unbound intake and verified child work.
 - **Current coordination store.** The file journal and its committed records in `.coordination-kit/coordination/` are authoritative. Coordination Kit rebuilds the query index from the journal. The store contains messages, work, decisions, holds, sessions, handoffs, review briefs and ingested runner events. See the [Coordination Kit filesystem layout](https://github.com/andornaut/coordination-kit/blob/v11.0.0/docs/reference/store.md#filesystem-layout) for record examples.
@@ -128,7 +128,7 @@ The [role catalog](../reference/roles.md), generated from `roles.json`, is the a
   `msg history` reads the event log, the durable record of every send, delivery and close.
 
 - **Work records.** The owner of a work file records its lifecycle with `work start`, `work evidence`, `work block`, `work ready` and `work finish`. Verified children can record progress on linked work within the parent's admitted scope. `question open|answer|cancel` and `hold set|release` record pending user prompts and holds, and a pending question or a role hold suppresses that role's wakes. `request close` closes an imported request the role owns.
-- **Sessions and handoffs.** Each role runs `session start` at startup, which refuses a held role. game-coordinator opens a harness handoff with `handoff open` and moves it with `handoff state`; each selected role reports `handoff ready` and `handoff active`.
+- **Sessions and handoffs.** Each role runs `session start` at startup, which refuses a held role. the App Coordinator opens a harness handoff with `handoff open` and moves it with `handoff state`; each selected role reports `handoff ready` and `handoff active`.
 - **Channels.** Each Claude session runs a channel server that watches its role's wake file and emits one notification per new wake. Channels use the stable command `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root> claude channel`, so a kit upgrade needs only `npm ci` and an `/mcp` reconnect; a changed command needs a relaunch.
 
 ## delivery-kit: how games ship
@@ -144,26 +144,26 @@ Each game has a fixed hourly departure slot (Ada the Navigator :00, Archie :10, 
 2. pushes that exact commit without force;
 3. watches GitHub Actions build, test and deploy the admitted commit.
 
-The [delivery workflow](../guides/operations.md#delivery) covers the documentation-only path. There is no release queue, rollback or revert. A failed gate or CI run is fixed forward on `main`, and the next slot ships the fix. The runner reports each step as a delivery event, and at :30 each hour calls the coordinator-installed CLI to store game-coordinator's review brief. The runner appends events to `var/games/<g>/bus/events.jsonl`, which `events ingest` stores as messages.
+The [delivery workflow](../guides/operations.md#delivery) covers the documentation-only path. There is no release queue, rollback or revert. A failed gate or CI run is fixed forward on `main`, and the next slot ships the fix. The runner reports each step as a delivery event, and at :30 each hour calls the coordinator-installed CLI to store the App Coordinator's review brief. The runner appends events to `var/games/<g>/bus/events.jsonl`, which `events ingest` stores as messages.
 
 ## How work flows
 
-1. The user approves work, in the owning role's session or relayed through game-coordinator.
+1. The user approves work, in the owning role's session or relayed through the App Coordinator.
 2. The owner starts the approved work file with `work start`. Cross-role needs travel as role-addressed messages.
 3. Art and Gameplay hand finished branches to Tech, which reviews, runs focused checks and integrates into local `main`.
 4. delivery-kit ships `main` at the next slot and reports gate, push, CI and deploy.
-5. game-coordinator follows the reports, routes any failure to the owning Tech and audits acceptance with `coordination-kit status`. Owners record evidence and finish through the [work lifecycle](game-policies.md#work-lifecycle).
+5. The App Coordinator follows the reports, routes any failure to the owning Tech and audits acceptance with `coordination-kit status`. Owners record evidence and finish through the [work lifecycle](game-policies.md#work-lifecycle).
 
 Work records live with their repository: `docs/design/` holds the current rules for each area and `docs/work/` holds one file per request. Live progress is coordination-store records, not Git. The [Design and work files](game-policies.md#design-and-work-files) policy defines the convention.
 
 ## Scheduled reviews
 
-Game-coordinator uses the hourly :30 review to reconcile messages and handoffs, surface owner decisions, and route blockers. [Monitoring](../guides/operations.md#monitoring) defines the review evidence and procedure.
+The App Coordinator uses the hourly :30 review to reconcile messages and handoffs, surface owner decisions, and route blockers. [Monitoring](../guides/operations.md#monitoring) defines the review evidence and procedure.
 
 ## Ownership and authority
 
 - Only the user makes decisions. Roles ask through structured prompts with a recommendation first, and an unanswered question blocks only the work that depends on it.
-- Each role writes only its own worktree and records. Only the owner writes its work, question and hold records. game-coordinator alone writes the registry.
+- Each role writes only its own worktree and records. Only the owner writes its work, question and hold records. The App Coordinator alone writes the registry.
 - Delivery is never paused for polish. Required red gates, game-breaking failures and explicit user pauses are the only delivery blockers.
 - Shared product rules live in [game policies](game-policies.md); game-specific specifications stay with each game.
 

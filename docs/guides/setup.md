@@ -6,7 +6,7 @@ registry, authority and backups when recovering an existing workspace. Use
 
 ## Initialize a new coordinator
 
-Use the primary Git checkout of game-coordinator. Its committed [coordination-kit.json](../../coordination-kit.json)
+Use the primary App Coordinator checkout. Its committed [coordination-kit.json](../../coordination-kit.json)
 describes the existing workspace. For an independent workspace, supply your own config with
 game and kit paths relative to the coordinator checkout. You can start with just the
 coordinator by using the following config, then register games and kits as they are added.
@@ -75,7 +75,7 @@ Use the Coordination Kit registry SDK with a draft following the installed
 See the [minimal registry seed](https://github.com/andornaut/coordination-kit/blob/v11.0.0/docs/reference/configuration.md#registry-seed-example).
 Use the verified coordinator project ID for `host.nativeProjectId` and set `host.root` to
 `"."`. Give each role its verified native conversation binding and worktree path relative
-to game-coordinator. Use `held` ownership and phase for roles awaiting activation, a
+to the App Coordinator checkout. Use `held` ownership and phase for roles awaiting activation, a
 registered bus owner for each game operation, and `transfers: []` for an empty history.
 Keep the draft in ignored local state.
 
@@ -120,7 +120,7 @@ For Claude, that helper writes the per-conversation MCP configuration to ignored
 configuration are local runtime state.
 
 ```bash
-node scripts/sessions.mjs plan --role game-coordinator
+node scripts/sessions.mjs plan --role app-coordinator
 node "$CK" --root "$COORDINATOR_ROOT" harness ready --role game-coordinator
 node "$DK" --root "$COORDINATOR_ROOT" check-config
 ```
