@@ -45,7 +45,7 @@ single app. This repository, its active role and its runtime identifiers current
 ## Current game workspace
 
 ```text
-                          game-coordinator role
+                           App Coordinator
           routing, scheduled reviews, shared policy, status audit
                                     |
          +----------------- coordination-kit -----------------+

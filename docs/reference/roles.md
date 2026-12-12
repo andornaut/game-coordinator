@@ -92,9 +92,9 @@ Own reusable cross-harness coordination: registry, store, messaging, harness ada
 - Handoffs: Give delivery-kit, game-coordinator and Tech checked packages, exact APIs, pins and capability limits.
 - Desired tools: core repository, git, role-messaging; task-specific isolated-checks, native-session, registry.
 
-### game-coordinator
+### App Coordinator
 
-Coordinate roles, shared policy, decisions and approved operational delivery.
+Coordinate roles, policy, decisions and approved delivery across the workspace. Use the exact registered role key for coordination commands.
 
 - Owns: Controls, routing, backlog and delivery audits; After confirmed transfer: delivery admission, authorized ad hoc requests, gate/CI/deploy and resource limits.
 - Boundaries: No game implementation or kit source ownership; Operational transfer requires explicit source hold, verified target acceptance and activation; Use the existing runner for every departure. No new timers or inferred question clearance.

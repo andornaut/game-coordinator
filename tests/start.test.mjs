@@ -391,21 +391,37 @@ test("start reports one line per role and runner and exits nonzero when blocked"
     "runner game  pid 4242  operator ok  kept",
   ]);
   lines.length = 0;
-  const sessionsOnly = [
+  const externalDelivery = [
     "--root",
     "/",
-    "--sessions-only",
     "--role",
     "game/tech",
+    "--force-rebind",
   ];
-  const sessionsOnlyCode = await main(
-    { ...ports, dk: () => assert.fail("sessions-only contacted Delivery Kit") },
-    sessionsOnly,
+  const externalDeliveryCode = await main(
+    {
+      ...ports,
+      readFile(file) {
+        assert.equal(file, "/app-coordinator.json");
+        return JSON.stringify({ deliveryStartup: { game: "external" } });
+      },
+      dk: () => assert.fail("startup contacted an externally managed runner"),
+    },
+    externalDelivery,
   );
-  assert.equal(sessionsOnlyCode, 0);
+  assert.equal(externalDeliveryCode, 0);
   assert.deepEqual(lines, ["role game/tech  claude  live  preserved"]);
   await assert.rejects(
-    main(ports, [...sessionsOnly, "--force-rebind"]),
-    /cannot be combined/,
+    main(
+      {
+        ...ports,
+        readFile: () =>
+          JSON.stringify({ deliveryStartup: { gaem: "external" } }),
+        sessions: () =>
+          assert.fail("startup resumed a role with invalid metadata"),
+      },
+      externalDelivery,
+    ),
+    /unknown app in deliveryStartup: gaem/,
   );
 });

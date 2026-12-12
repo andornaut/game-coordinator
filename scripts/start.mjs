@@ -33,35 +33,54 @@ export function parseStartArgs(argv) {
       harness: { type: "string" },
       role: { type: "string", multiple: true },
       "force-rebind": { type: "boolean" },
-      "sessions-only": { type: "boolean" },
       root: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
   });
   if (values.harness && !Object.hasOwn(NATIVE_ENV, values.harness))
     throw new Error("--harness must be claude or codex");
-  if (values["sessions-only"] && values["force-rebind"])
-    throw new Error("--sessions-only cannot be combined with --force-rebind");
   return {
     harness: values.harness,
     roles: values.role ?? [],
     forceRebind: values["force-rebind"] ?? false,
-    sessionsOnly: values["sessions-only"] ?? false,
     root: values.root,
     help: values.help ?? false,
   };
 }
 
 export const usage = [
-  "Usage: npm start -- [--role ROLE]... [--harness claude|codex] [--force-rebind | --sessions-only]",
+  "Usage: npm start -- [--role ROLE]... [--harness claude|codex] [--force-rebind]",
   "",
-  "Resume every registered role on its registry harness and start or rebind each game's delivery runner.",
+  "Resume registered roles and reconcile delivery runners managed by this workspace.",
   "  --role ROLE      Limit roles, and runners to games whose operator is selected. Repeatable.",
   "  --harness NAME   Assert every selected role's registry harness; refuse on any difference.",
   "  --force-rebind   Stop a busy runner whose operator identity is stale, then start it.",
-  "  --sessions-only  Resume selected roles without inspecting or changing delivery runners.",
   "  --root PATH      Coordinator checkout. Defaults to the current directory.",
 ].join("\n");
+
+function readDeliveryStartup(root, apps, readFile) {
+  const file = resolve(root, "app-coordinator.json");
+  let metadata;
+  try {
+    metadata = JSON.parse(readFile(file, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return {};
+    if (error instanceof SyntaxError) throw new Error(`${file}: invalid JSON`);
+    throw error;
+  }
+  const startup = metadata?.deliveryStartup;
+  if (!startup || typeof startup !== "object" || Array.isArray(startup))
+    throw new Error(`${file}: deliveryStartup must be an object`);
+  for (const [app, mode] of Object.entries(startup)) {
+    if (!Object.hasOwn(apps, app))
+      throw new Error(`${file}: unknown app in deliveryStartup: ${app}`);
+    if (mode !== "coordinator" && mode !== "external")
+      throw new Error(
+        `${file}: deliveryStartup.${app} must be coordinator or external`,
+      );
+  }
+  return startup;
+}
 
 export function selectRoles(registry, requested) {
   if (!requested.length) return Object.keys(registry.roles).sort();
@@ -415,6 +434,7 @@ function mergePrompts(roles, prompts) {
 function defaultPorts() {
   return {
     loadLayout,
+    readFile: readFileSync,
     readRegistry,
     sessions,
     tmux: (args) => {
@@ -474,29 +494,33 @@ export async function main(overrides = {}, argv = process.argv.slice(2)) {
   const registry = ports.readRegistry(layout);
   const roles = selectRoles(registry, options.roles);
   assertHarness(registry, options.harness, roles);
+  const apps = layout.config.games;
+  const deliveryStartup = readDeliveryStartup(root, apps, ports.readFile);
+  const games = Object.keys(apps)
+    .sort()
+    .filter(
+      (app) =>
+        deliveryStartup[app] !== "external" &&
+        roles.includes(registry.operations?.[app]?.busOwner),
+    );
   const resumed = [];
   for (const role of roles) resumed.push(await resumeRole(ports, root, role));
   const launched = resumed.filter(
     (r) => r.action === "resume-requested" && r.harness === "claude" && r.pane,
   );
   const prompts = await confirmChannelPrompts(ports, 60000, launched);
+  const runnerPorts = { dk: installedDk(layout), ...ports };
   const runners = [];
-  if (!options.sessionsOnly) {
-    const games = Object.keys(layout.config.games)
-      .sort()
-      .filter((game) => roles.includes(registry.operations?.[game]?.busOwner));
-    const runnerPorts = { dk: installedDk(layout), ...ports };
-    for (const game of games)
-      runners.push(
-        await reconcileRunner(
-          runnerPorts,
-          root,
-          registry,
-          options.forceRebind,
-          game,
-        ),
-      );
-  }
+  for (const game of games)
+    runners.push(
+      await reconcileRunner(
+        runnerPorts,
+        root,
+        registry,
+        options.forceRebind,
+        game,
+      ),
+    );
   const report = mergePrompts(resumed, prompts);
   ports.output(formatReport(report, runners));
   const blocked =

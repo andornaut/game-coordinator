@@ -15,7 +15,7 @@ The games workspace sets `resources.memoryMiB` to `4096` in each game's `deliver
 
 ### Delivery control
 
-The registry-bound bus owner with the app's `delivery:operate` permission sets its desired state. Use the configured app ID, the owner's exact role key, `enabled` or `paused` and a non-empty reason. The game-coordinator coordinates [authority transfers](#sessions-and-handoffs).
+The registry-bound bus owner with the app's `delivery:operate` permission sets its desired state. Use the configured app ID, the owner's exact role key, `enabled` or `paused` and a non-empty reason. App Coordinator manages [authority transfers](#sessions-and-handoffs).
 
 ```bash
 COORDINATOR_ROOT="$(pwd -P)"
@@ -57,7 +57,7 @@ whose operator binding and agent socket match.
 
 ## Role messaging
 
-All roles, in Claude and Codex, use the coordination-kit CLI installed in the primary game-coordinator checkout and pass that checkout's absolute root, including from a game or kit worktree. Invoke it as `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root> ...`, never through `npx`. Follow the [communication and recipient guards](../design/game-policies.md#communication).
+All roles, in Claude and Codex, use the coordination-kit CLI installed in the primary App Coordinator checkout and pass that checkout's absolute root, including from a game or kit worktree. Invoke it as `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root> ...`, never through `npx`. Follow the [communication and recipient guards](../design/game-policies.md#communication).
 
 Use `@andornaut/coordination-kit/build/registry` for registry SDK imports and
 `@andornaut/delivery-kit/build/source-identity` for Delivery Kit source identity
@@ -196,23 +196,26 @@ paths until their consumers finish.
 
 ## Sessions and handoffs
 
-Each role keeps its exact conversation IDs and one shared edit worktree. Native cwd stays at the game root, or game-coordinator for kits and game-coordinator. Every role's window belongs in `codex-games` or `claude-games`. A game role's window is the first word of the game's `coordination-kit.json` name plus the role (`ada-tech`, `archie-art`, `chibi-gameplay`). Other windows use the role (`art-kit`, `game-coordinator`). Windows are alphabetical. Moving windows preserves processes and does not activate a role.
+Each role keeps its exact conversation IDs and one shared edit worktree. Native cwd stays at the game root, or the App Coordinator checkout for shared roles. Every role's window belongs in `codex-games` or `claude-games`. A game role's window is the first word of the game's `coordination-kit.json` name plus the role (`ada-tech`, `archie-art`, `chibi-gameplay`). The coordinator uses `app-coordinator`. Kit windows use their registered role names. Windows are alphabetical. Moving windows preserves processes and does not activate a role.
 
 The coordination-kit registry resolves each role through its optional harness override, otherwise the registry default. Handoffs select explicit games and any included kit or game-coordinator roles. Unselected roles retain their existing owners.
 
 ### Start the workspace
 
-Run `npm start` from the game-coordinator checkout to bring the workspace up. It is idempotent: rerun it after a reboot, a crash or a partial start instead of launching roles or runners by hand.
+Run `npm start` from the App Coordinator checkout to bring the workspace up. It is idempotent: rerun it after a reboot, a crash or a partial start instead of launching roles or runners by hand.
 
 ```bash
 npm start
 npm start -- --role game-coordinator --role art-kit
 npm start -- --harness claude
-npm start -- --sessions-only
 ```
 
-Use `--sessions-only` when delivery is managed separately. It resumes the selected
-roles and skips runner inspection and lifecycle operations.
+Set `deliveryStartup.<app>` in [app-coordinator.json](../../app-coordinator.json)
+to `external` when another service or operator starts the runner. Startup then
+resumes the role without inspecting or changing that runner. Use `coordinator`
+to manage runner startup here. When an app has no entry, startup uses the
+existing default and manages its runner if it has a registered bus owner.
+Apps without a registered bus owner have no runner to manage.
 
 - Every registered role resumes on the harness the registry resolves for it, through the same path as `sessions.mjs resume`. Live panes are preserved, only missing or dead slots start, and blocked slots are reported without changes.
 - `--role ROLE` (repeatable) limits the roles, and limits runners to games whose bus owner is selected. `--harness claude|codex` only asserts the registry: start refuses when any selected role resolves to another harness. A harness change goes through the [game-handoff](../../skills/game-handoff/SKILL.md) skill.
@@ -297,6 +300,7 @@ unresolved hold can keep the checkout at its original location.
 | Path                                | Committed | Contents                                                                                                  |
 | ----------------------------------- | --------- | --------------------------------------------------------------------------------------------------------- |
 | `README.md`                         | yes       | Project overview and documentation links                                                                  |
+| `app-coordinator.json`              | yes       | Per-app runner startup responsibility                                                                     |
 | `coordination-kit.json`             | yes       | Workspace configuration for games, kits, shared role names and the review schedule                        |
 | `roles.json`                        | yes       | Role catalog source for the generated `docs/reference/roles.md`                                           |
 | `docs/`                             | yes       | Workspace guides, shared policy, role catalog, design and work history                                    |

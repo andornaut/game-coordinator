@@ -8,10 +8,14 @@ import {
 export const verification =
   "Native project, pending questions, quota, HOLD and Remote Control connection require supported native verification by the caller.";
 
-// Session `<harness>-games`; a game window is the first word of the game's name plus the role (`ada-tech`), any other window is the role.
+function sessionName(role) {
+  return role === "game-coordinator" ? "app-coordinator" : role;
+}
+
+// Game windows use the game's short name and role. Shared windows use the session name.
 export function windowName(games, role) {
   const [game, type] = role.split("/");
-  if (!type) return role;
+  if (!type) return sessionName(role);
   const short = games?.[game]?.name?.split(" ")[0]?.toLowerCase();
   if (!short) throw new Error(`Game ${game} has no configured name`);
   return `${short}-${type}`;
@@ -48,9 +52,9 @@ export function launchArgs(slot, socket) {
         slot.create ? "--session-id" : "--resume",
         slot.id,
         "--name",
-        slot.role,
+        sessionName(slot.role),
         "--remote-control",
-        slot.role,
+        sessionName(slot.role),
         "--model",
         "claude-opus-5-5",
         "--dangerously-skip-permissions",
@@ -128,7 +132,9 @@ export function plan(root, registry, options, panes, processes) {
       (p) =>
         (p.role === role && p.harness === harness) ||
         p.id === id ||
-        (p.session === session && p.name === name) ||
+        (p.session === session &&
+          (p.name === name ||
+            (role === "game-coordinator" && p.name === role))) ||
         p.frontends.some((f) => f.harness === harness && f.id === id),
     );
     const owners = processes.filter(

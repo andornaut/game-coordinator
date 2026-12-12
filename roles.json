@@ -247,9 +247,9 @@
       }
     },
     "game-coordinator": {
-      "name": "game-coordinator",
+      "name": "App Coordinator",
       "scope": "shared",
-      "purpose": "Coordinate roles, shared policy, decisions and approved operational delivery.",
+      "purpose": "Coordinate roles, policy, decisions and approved delivery across the workspace. Use the exact registered role key for coordination commands.",
       "owns": [
         "Controls, routing, backlog and delivery audits",
         "After confirmed transfer: delivery admission, authorized ad hoc requests, gate/CI/deploy and resource limits"

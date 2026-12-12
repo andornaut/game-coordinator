@@ -1,4 +1,4 @@
-# game-coordinator documentation
+# App Coordinator documentation
 
 - [Guides](guides/README.md) explain workspace setup and day-to-day operations.
 - [Design](design/README.md) describes the architecture and shared game policies, and links the design-area work indexes.

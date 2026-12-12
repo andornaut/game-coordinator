@@ -76,7 +76,7 @@ const frontend = {
 const pane = {
   pane: "%1",
   session: "codex-games",
-  name: "game-coordinator",
+  name: "app-coordinator",
   dead: false,
   role: "game-coordinator",
   harness: "codex",
@@ -101,7 +101,7 @@ test("selection is explicit, sorted and uses each effective harness", () => {
   assert.deepEqual(
     slots.map((s) => [s.role, s.harness, s.session, s.name, s.cwd]),
     [
-      ["game-coordinator", "codex", "codex-games", "game-coordinator", "/repo"],
+      ["game-coordinator", "codex", "codex-games", "app-coordinator", "/repo"],
       ["game/art", "claude", "claude-games", "gizmo-art", "/game"],
     ],
   );
@@ -177,7 +177,7 @@ test("coordinator windows omit harness prefixes while sessions retain them", () 
         [
           "game-coordinator",
           `${harness}-games`,
-          "game-coordinator",
+          "app-coordinator",
           "/game-coordinator",
         ],
       ],
@@ -424,7 +424,7 @@ test("alphabetical insertion swaps only known windows and leaves unknown windows
   sortWindows(value, config, slot(), (args) => {
     calls.push(args);
     return args[0] === "list-panes"
-      ? "@1\t1\tgame-coordinator\tgame-coordinator\tcodex\n@2\t2\tscratch\t\t\n@3\t3\tart-kit\tart-kit\tcodex"
+      ? "@1\t1\tart-kit\tart-kit\tcodex\n@2\t2\tscratch\t\t\n@3\t3\tapp-coordinator\tgame-coordinator\tcodex"
       : "";
   });
   assert.deepEqual(calls.slice(1), [["swap-window", "-s", "@3", "-t", "@1"]]);
@@ -499,6 +499,16 @@ test("exact live child establishes identity even without pane markers", () => {
   assert.equal(
     plan("/repo", registry, options, [{ ...unmarked, frontends: [] }], [])[0]
       .state,
+    "blocked",
+  );
+  assert.equal(
+    plan(
+      "/repo",
+      registry,
+      options,
+      [{ ...unmarked, name: "game-coordinator", frontends: [] }],
+      [],
+    )[0].state,
     "blocked",
   );
 });
@@ -623,9 +633,9 @@ test("resume argv contains exact ID and no new-session flag or appended prompt",
     "--resume",
     id,
     "--name",
-    "game-coordinator",
+    "app-coordinator",
     "--remote-control",
-    "game-coordinator",
+    "app-coordinator",
     "--model",
     "claude-opus-5-5",
     "--dangerously-skip-permissions",
@@ -937,7 +947,7 @@ test("missing shared slot joins canonical session and repeated live observation 
   assert.equal(result.action, "resume-requested");
   const created = calls.find((args) => args[0] === "new-window");
   assert.equal(created.includes("codex-games:"), true);
-  assert.equal(created[created.indexOf("-n") + 1], "game-coordinator");
+  assert.equal(created[created.indexOf("-n") + 1], "app-coordinator");
   const before = calls.length;
   resumeSlot({ ...result, state: "live" }, "/socket", null, (args) =>
     calls.push(args),
@@ -1284,7 +1294,7 @@ for (const mode of [
     const launch = calls.find((args) => args.includes("new-session"));
     if (launch) {
       assert.equal(launch.at(-1).includes("brief.md"), false);
-      assert.equal(launch[launch.indexOf("-n") + 1], "game-coordinator");
+      assert.equal(launch[launch.indexOf("-n") + 1], "app-coordinator");
     }
   });
 }
