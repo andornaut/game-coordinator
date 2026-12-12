@@ -33,7 +33,7 @@ When a source session cannot run its checklist (quota exhausted, crashed, unreac
 
 - Open the handoff and run `ck handoff ready` for each role with `--native-id <source id>`. Never type into, interrupt or exit a source pane before closeout.
 - Read each role's `current.md` and pane scrollback for its last in-flight state. Preserve uncommitted tracked changes without touching the tree: `git stash create`, then `git branch handoff-wip/<role>-<date> <sha>`. List untracked files by path.
-- Peek the inbox (`ck inbox --peek`) without collecting it. Record a visible, unrecorded prompt with `ck question open`, keeping its exact text and options.
+- Peek the inbox (`ck msg inbox --peek`) without collecting it. Record a visible, unrecorded prompt with `ck question open`, keeping its exact text and options.
 - Prepend a handoff section to each `current.md` that says it was rebuilt from records, with branches, WIP, inbox IDs, questions, containers and the next action.
 - A runner that is not idle cannot stop; leave it running and rebind it at complete.
 
@@ -41,7 +41,7 @@ When a source session cannot run its checklist (quota exhausted, crashed, unreac
 
 1. Check source and target quota: Claude `7d:N%`, Codex `weekly N% left`. If the target has none left, stay at `prepared`, report, and start nothing. If the source cannot finish `complete` or rollback, continue only after a recovery prepare the user approved.
 2. Create and register one fresh held conversation per selected role using the [fresh destination procedure](../../docs/guides/operations.md#prepare-fresh-handoff-destinations). Reuse a destination ID only to retry this exact handoff.
-3. Start each fresh destination with its current checkpoint, exact handoff ID and held instruction. The held instruction forbids work and `ck session start` but allows `ck inbox --include-body` on a App Coordinator wake, because activation arrives as a stored message. On Claude, confirm only the exact "Loading development channels" prompt with option 1 highlighted, the role channel listed and no draft text. Report a directory-trust prompt to the user.
+3. Start each fresh destination with its current checkpoint, exact handoff ID and held instruction. The held instruction forbids work and `ck session start` but allows `ck msg inbox --include-body` on an App Coordinator wake, because activation arrives as a stored message. On Claude, confirm only the exact "Loading development channels" prompt with option 1 highlighted, the role channel listed and no draft text. Report a directory-trust prompt to the user.
 4. Start the destination App Coordinator last with "run `game-handoff complete` for the scope". Run `ck handoff state sent --id ID`.
 
 ## complete (target)

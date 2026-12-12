@@ -154,7 +154,7 @@ test("both harness briefs retain exact caller identity and holds without grantin
     );
     for (const verb of [
       "`CK session start`",
-      "`CK inbox --include-body`",
+      "`CK msg inbox --include-body`",
       "`CK msg send --to ROLE --body-file FILE`",
       "`CK msg done ID`",
       "`CK msg retain ID --reason TEXT --next-boundary TEXT`",
@@ -349,18 +349,20 @@ test("every role brief stays within 60 lines and 4 KB with long absolute paths",
 });
 
 test("role briefs name only coordination-kit verbs the installed commands.md lists", () => {
-  const known = commandVerbs(
-    readFileSync(
-      join(
-        root,
-        "node_modules/@andornaut/coordination-kit/docs/reference/commands.md",
-      ),
-      "utf8",
+  const reference = readFileSync(
+    join(
+      root,
+      "node_modules/@andornaut/coordination-kit/docs/reference/commands.md",
     ),
+    "utf8",
   );
+  const known = commandVerbs(reference);
+  // Coordination Kit 12.4 lists this alias in the introduction.
+  if (known.has("inbox") && reference.includes("Use `msg inbox` or `inbox`"))
+    known.add("msg inbox");
   const common = [
     "session start",
-    "inbox",
+    "msg inbox",
     "msg send",
     "msg done",
     "msg retain",

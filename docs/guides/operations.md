@@ -72,8 +72,8 @@ Use the shared CLI and root prefix shown below with these arguments.
 | Operation | Arguments                                                                                                  | Result                                                                                                                                               |
 | --------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Send      | `msg send --to ROLE --body-file FILE [--intent queue\|unblock] [--id UUID] [--link KIND=REF]...`           | Store the message, then attempt at most one guarded wake. Pass `--id` when a retry must not duplicate. `--link` takes values such as `work=ck-0017`. |
-| Read      | `inbox [--include-body] [--all]`                                                                           | Collect your open inbox and record delivery. `--all` includes closed history.                                                                        |
-| Preview   | `inbox --peek`                                                                                             | Read metadata for your unread originals and wakes without recording delivery.                                                                        |
+| Read      | `msg inbox [--include-body] [--all]`                                                                       | Collect your open inbox and record delivery. `--all` includes closed history.                                                                        |
+| Preview   | `msg inbox --peek`                                                                                         | Read metadata for your unread originals and wakes without recording delivery.                                                                        |
 | Close     | `msg done ID [--work WORK_ID] [--superseded-by ID] [--evidence REF]...`                                    | Close your own message as `handled`, or `superseded` with `--superseded-by`, in one write.                                                           |
 | Transfer  | `msg transfer ID --to work:REPO:WORK_ID\|question:ID\|message:ID --evidence REF [--acceptance MESSAGE_ID]` | Close a collected original and record its live destination and owner in one write.                                                                   |
 | Retain    | `msg retain ID --reason TEXT --next-boundary TEXT [--owner ROLE]`                                          | Keep your own message open with an owner, reason and next boundary. Retain again or close later.                                                     |
@@ -81,7 +81,7 @@ Use the shared CLI and root prefix shown below with these arguments.
 | History   | `msg history [--role ROLE] [--since ISO_TIMESTAMP] [--limit N] [--include-body]`                           | Read message events in order. Original bodies use the same visibility rules as exact lookup.                                                         |
 | Diagnose  | `harness doctor --role ROLE`                                                                               | Inspect the selected role's harness capabilities, including the Claude channel command and loaded version.                                           |
 
-The recipient collects an original through `inbox` or with its own authenticated exact close or retention. Exact collection leaves other unread originals and their wakes intact. A wake leaves message state unchanged. Use [the transfer contract](https://github.com/andornaut/coordination-kit/blob/v11.0.0/docs/reference/store.md#transferring-an-unresolved-message) for required target links and cross-role acceptance.
+The recipient collects an original through `msg inbox` or with its own authenticated exact close or retention. Exact collection leaves other unread originals and their wakes intact. A wake leaves message state unchanged. Use [the transfer contract](https://github.com/andornaut/coordination-kit/blob/v11.0.0/docs/reference/store.md#transferring-an-unresolved-message) for required target links and cross-role acceptance.
 
 Pull your inbox at startup, on a wake and at each safe work boundary. After an ambiguous send, look up the original ID before retrying. A guarded wake leaves the original for the recipient’s next safe pull. Escalate repeated delays by original ID and owner.
 
@@ -94,7 +94,7 @@ COORDINATOR_ROOT=/absolute/path/to/game-coordinator
 CK="$COORDINATOR_ROOT/node_modules/@andornaut/coordination-kit/dist/cli.js"
 node "$CK" --root "$COORDINATOR_ROOT" msg send --to game-coordinator \
   --body-file /absolute/path/to/message.md --link work=ck-0017
-node "$CK" --root "$COORDINATOR_ROOT" inbox --include-body
+node "$CK" --root "$COORDINATOR_ROOT" msg inbox --include-body
 node "$CK" --root "$COORDINATOR_ROOT" msg done ID --work ck-0017
 ```
 
