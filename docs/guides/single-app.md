@@ -5,7 +5,7 @@ release archives for the kits the app uses. Set `CK` and `DK` to the
 installed CLI file paths.
 
 Choose Coordination Kit for work and agent collaboration, Delivery Kit for
-delivery lanes, or both to share role grants, delivery events and reviews.
+delivery lanes, or both to share delivery ownership, events and reviews.
 These setups work in a single Git checkout. App Coordinator adds oversight
 when apps share owners or policies.
 
@@ -114,7 +114,7 @@ toolchain and set `deploy.mode` to `none` when the app uses an independent
 release or rollout workflow. Set `reports.scheduledTicks` to
 `false`, `reports.recipient` to a configured label such as `maintainer` and
 `reports.workerParents` to `[]`. Use the
-[Delivery Kit configuration reference](https://github.com/andornaut/delivery-kit/blob/v11.2.0/docs/reference/configuration.md).
+[Delivery Kit configuration reference](https://github.com/andornaut/delivery-kit/blob/v11.3.0/docs/reference/configuration.md).
 Keep generated `.delivery-kit/` state out of Git. The local operator controls
 delivery and the app's existing CI handles its build and deployment.
 
@@ -123,7 +123,7 @@ node "$DK" --root "$PWD" check-config --app sample
 ```
 
 Configuration validation is separate from delivery. Review the normal
-[runner commands](https://github.com/andornaut/delivery-kit/blob/v11.2.0/docs/reference/commands.md)
+[runner commands](https://github.com/andornaut/delivery-kit/blob/v11.3.0/docs/reference/commands.md)
 before enabling a departure schedule.
 
 ## Coordination Kit and Delivery Kit in one checkout
@@ -140,25 +140,17 @@ For a new integrated root, use Coordination Kit's app workspace. Commit
     "sample": { "name": "Sample", "path": ".", "roles": ["maintainer"] }
   },
   "kits": {},
-  "sharedRoles": [],
-  "permissions": {
-    "maintainer": {
-      "workspace": [],
-      "apps": {
-        "sample": ["delivery:operate", "review:deliver", "events:ingest"]
-      }
-    }
-  }
+  "sharedRoles": []
 }
 ```
 
-Use the [registry setup](https://github.com/andornaut/coordination-kit/blob/v12.4.0/docs/reference/configuration.md#registry-seed-example)
+Use the [registry setup](https://github.com/andornaut/coordination-kit/blob/v12.7.0/docs/reference/configuration.md#registry-seed-example)
 to bind the real operator to `maintainer`, set its worktree to `.` and set
 `operations.sample.busOwner` to `maintainer`. Use the same app-level
 `delivery-kit.json` as above. Keep local registry and runtime state out of Git.
 
-Install Delivery Kit 11.2.0 and Coordination Kit 12.7.0 in the app checkout.
-Use Delivery Kit's packaged [single-app adapter](https://github.com/andornaut/delivery-kit/blob/v11.2.0/docs/guides/single-app.md#one-app-with-coordination-kit).
+Install Delivery Kit 11.3.0 and Coordination Kit 12.7.0 in the app checkout.
+Use Delivery Kit's packaged [single-app adapter](https://github.com/andornaut/delivery-kit/blob/v11.3.0/docs/guides/single-app.md#one-app-with-coordination-kit).
 Commit the selector as `delivery-adapter.json`.
 
 ```json

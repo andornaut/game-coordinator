@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -8,6 +14,15 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(
   new URL("../scripts/delivery-adapter.mjs", import.meta.url),
+);
+const { version: deliveryKitVersion } = JSON.parse(
+  readFileSync(
+    new URL(
+      "../node_modules/@andornaut/delivery-kit/package.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
 );
 const techId = "00000000-0000-0000-0000-000000000001";
 const artId = "00000000-0000-0000-0000-000000000002";
@@ -158,7 +173,7 @@ test("the adapter preserves sibling app paths, existing bus paths and report rol
   assert.match(json(run(check)).problems[0], /registry\.json is invalid/);
 });
 
-test("the adapter grants only the active bound operator with every required scope", (t) => {
+test("the adapter authorizes only the active bound bus owner", (t) => {
   const { config, registry, write, run } = fixture(t);
   const authorize = ["authorize", "--app", "sample"];
   const supervise = [...authorize, "--supervise"];
@@ -168,26 +183,35 @@ test("the adapter grants only the active bound operator with every required scop
     appId: "sample",
     role: "sample/tech",
   });
+  const refuse = (identity) => {
+    const result = run(authorize, identity);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /active (?:operator|bus owner)/);
+  };
   for (const identity of [
     {},
     { CLAUDE_CODE_SESSION_ID: artId },
     { ...operator, CLAUDE_CODE_SESSION_ID: artId },
   ]) {
-    const result = run(authorize, identity);
-    assert.equal(result.status, 1);
-    assert.equal(result.stdout, "");
-    assert.match(result.stderr, /active operator/);
+    refuse(identity);
   }
-  config.permissions["sample/tech"].apps.sample = ["delivery:operate"];
-  write();
-  assert.equal(run(authorize, operator).status, 0);
-  assert.match(
-    run(supervise, operator).stderr,
-    /review:deliver and events:ingest/,
-  );
+  if (deliveryKitVersion.startsWith("11.2.")) {
+    config.permissions["sample/tech"].apps.sample = ["delivery:operate"];
+    write();
+    assert.equal(run(authorize, operator).status, 0);
+    assert.match(
+      run(supervise, operator).stderr,
+      /review:deliver and events:ingest/,
+    );
+  } else {
+    delete config.permissions;
+    write();
+    assert.equal(json(run(supervise, operator)).role, "sample/tech");
+  }
   registry.roles["sample/tech"].phase = "held";
   write();
-  assert.match(run(authorize, operator).stderr, /active operator/);
+  refuse(operator);
 });
 
 test("one repository and one custom role can use the adapter without a coordinator role", (t) => {
