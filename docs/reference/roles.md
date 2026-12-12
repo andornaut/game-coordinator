@@ -109,7 +109,7 @@ Capability IDs are shared by Claude and Codex. Startup checks must report actual
 | --- | --- |
 | repository | Read and edit the selected checkout within its ownership map. |
 | git | Inspect exact revisions and preserve worktrees and uncommitted work. |
-| role-messaging | Send, read and close store messages (msg send, inbox, msg done, msg retain) through the coordinator-installed CLI. |
+| role-messaging | Send, read and close store messages (msg send, msg inbox, msg done, msg retain) through the coordinator-installed CLI. |
 | browser | Inspect actual browser behavior and collect task-relevant visual evidence. |
 | image-generation | Generate or edit authorized raster assets through the image tool. |
 | isolated-checks | Run relevant checks in isolated containers under current resource limits. |

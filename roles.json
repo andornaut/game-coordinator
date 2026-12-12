@@ -49,7 +49,7 @@
       "description": "Inspect exact revisions and preserve worktrees and uncommitted work."
     },
     "role-messaging": {
-      "description": "Send, read and close store messages (msg send, inbox, msg done, msg retain) through the coordinator-installed CLI."
+      "description": "Send, read and close store messages (msg send, msg inbox, msg done, msg retain) through the coordinator-installed CLI."
     },
     "browser": {
       "description": "Inspect actual browser behavior and collect task-relevant visual evidence."

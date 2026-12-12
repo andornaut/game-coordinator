@@ -9,7 +9,7 @@ description: Move selected game and kit roles between Claude and Codex. Prepare 
 
 `ck` is `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` and `dk G` is `DELIVERY_KIT_ROOT=<root> node <game>/node_modules/@andornaut/delivery-kit/dist/cli.js`, where `<root>` is the App Coordinator checkout. Never use npx. IDs, worktrees and cwd come from `.coordination-kit/registry.json`; never duplicate an owner.
 
-Status: `ck handoff show [--id ID]`, `dk G status --app G`.
+Status: `ck handoff show [ID]`, `dk G status --app G`.
 
 Launch every session, including the incoming App Coordinator, through `npm start` or `scripts/sessions.mjs`, never by hand: a hand-started frontend lacks the delivery-kit channel and receives no wakes. Name the coordinator destination conversation and window `app-coordinator` on either harness. Use its exact registered role key for messages and the handoff scope.
 
@@ -34,7 +34,7 @@ When a source session cannot run its checklist (quota exhausted, crashed, unreac
 1. Check source and target quota: Claude `7d:N%`, Codex `weekly N% left`. If the target has none left, stay at `prepared`, report, and start nothing. If the source cannot finish `complete` or rollback, continue only after a recovery prepare the user approved.
 2. Create and register one fresh held conversation per selected role using the [fresh destination procedure](../../docs/guides/operations.md#prepare-fresh-handoff-destinations). Reuse a destination ID only to retry this exact handoff.
 3. Start each fresh destination with its current checkpoint, exact handoff ID and held instruction. The held instruction forbids work and `ck session start` but allows `ck msg inbox --include-body` on an App Coordinator wake, because activation arrives as a stored message. On Claude, confirm only the exact "Loading development channels" prompt with option 1 highlighted, the role channel listed and no draft text. Report a directory-trust prompt to the user.
-4. Start the destination App Coordinator last with "run `game-handoff complete` for the scope". Run `ck handoff state sent --id ID`.
+4. Start the destination App Coordinator last with "run `game-handoff complete` for the scope". Run `ck handoff state ID sent`.
 
 ## complete (target)
 
@@ -46,6 +46,6 @@ Verify every target role’s exact identity and acceptance using the [handoff pr
 
 ## Rollback (before completed)
 
-`ck handoff state cancelled --id ID`, `ck harness select` back to the source, `dk G runner start --app G`, and `/exit` any started target frontend. After a recovery prepare, rollback waits until the source can act again.
+`ck handoff state ID cancelled`, `ck harness select` back to the source, `dk G runner start --app G`, and `/exit` any started target frontend. After a recovery prepare, rollback waits until the source can act again.
 
 Never touch another owner's pending question, the gate containers, or anything outside App Coordinator and its games and kits. Run no tests, builds or releases only to transfer ownership.
