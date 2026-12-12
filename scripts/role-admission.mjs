@@ -32,7 +32,7 @@ export async function withCoordinatorAdmission(root, run) {
     "app-coordinator-admission.json",
   );
   const stat = lstatSync(path, { throwIfNoEntry: false });
-  if (!stat) return run();
+  if (!stat) return run(false);
   if (!stat.isFile() || stat.nlink !== 1 || realpathSync(path) !== path)
     throw new Error("Invalid App Coordinator role admission pin file");
 
@@ -54,6 +54,6 @@ export async function withCoordinatorAdmission(root, run) {
       buildSha256: pin.buildSha256,
       consumer: "appCoordinator",
     },
-    run,
+    () => run(true),
   );
 }

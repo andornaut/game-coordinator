@@ -12,6 +12,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { runSelectedDeliveryAdapter } from "../scripts/delivery-adapter.mjs";
+
 const script = fileURLToPath(
   new URL("../scripts/delivery-adapter.mjs", import.meta.url),
 );
@@ -123,6 +125,16 @@ function json(result) {
   assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout);
 }
+
+test("selected forwarding cannot start in an unenrolled workspace", async (t) => {
+  const { root } = fixture(t);
+  await assert.rejects(
+    runSelectedDeliveryAdapter(root, {}, ["--version", "--json"], () => {
+      assert.fail("an unenrolled owner received a response");
+    }),
+    /requires App Coordinator admission/,
+  );
+});
 
 test("an adapter with a mismatched admission build cannot reach the workspace", (t) => {
   const { root, run } = fixture(t);
