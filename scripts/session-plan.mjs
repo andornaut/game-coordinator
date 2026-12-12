@@ -12,6 +12,13 @@ function sessionName(role) {
   return role === "game-coordinator" ? "app-coordinator" : role;
 }
 
+export function resolveSessionRole(registry, name) {
+  if (name === "app-coordinator" && !Object.hasOwn(registry.roles, name)) {
+    return resolveRole(registry, "game-coordinator");
+  }
+  return resolveRole(registry, name);
+}
+
 // Game windows use the game's short name and role. Shared windows use the session name.
 export function windowName(games, role) {
   const [game, type] = role.split("/");
@@ -114,8 +121,10 @@ export function plan(root, registry, options, panes, processes) {
   if (!options.roles?.length) throw new Error("Select at least one --role");
   if (options.harness && !["codex", "claude"].includes(options.harness))
     throw new Error("Invalid harness");
-  return [...new Set(options.roles)].sort().map((role) => {
-    resolveRole(registry, role);
+  const roles = [
+    ...new Set(options.roles.map((name) => resolveSessionRole(registry, name))),
+  ];
+  return roles.sort().map((role) => {
     const effective = resolveHarness(registry, role);
     const harness = options.harness ?? effective;
     if (harness !== effective && !options.held)

@@ -94,7 +94,7 @@ test("selection is explicit, sorted and uses each effective harness", () => {
   const slots = plan(
     "/repo",
     registry,
-    { roles: ["game/art", "game-coordinator", "game/art"], config },
+    { roles: ["game/art", "app-coordinator", "game-coordinator"], config },
     [],
     [],
   );

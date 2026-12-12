@@ -230,8 +230,8 @@ Start reads only the operator and agent socket variables from a runner's environ
 Run from game-coordinator, or pass `--root` with its authoritative checkout. Select each role explicitly.
 
 ```bash
-node scripts/sessions.mjs plan --role game-coordinator --role art-kit
-node scripts/sessions.mjs brief --role game-coordinator
+node scripts/sessions.mjs plan --role app-coordinator --role art-kit
+node scripts/sessions.mjs brief --role app-coordinator
 ```
 
 - `plan` reports sorted exact-ID slots, catalog and tool checks and local blockers. `check` also exits nonzero for blockers. Optional role tools are reported separately from launch requirements.

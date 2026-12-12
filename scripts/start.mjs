@@ -10,8 +10,8 @@ import {
   readRegistry,
   resolveConversation,
   resolveHarness,
-  resolveRole,
 } from "@andornaut/coordination-kit/build/registry";
+import { resolveSessionRole } from "./session-plan.mjs";
 import { main as sessions } from "./sessions.mjs";
 
 export const NATIVE_ENV = {
@@ -85,7 +85,7 @@ function readDeliveryStartup(root, apps, readFile) {
 export function selectRoles(registry, requested) {
   if (!requested.length) return Object.keys(registry.roles).sort();
   return [
-    ...new Set(requested.map((role) => resolveRole(registry, role))),
+    ...new Set(requested.map((role) => resolveSessionRole(registry, role))),
   ].sort();
 }
 
