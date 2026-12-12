@@ -13,6 +13,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { runSelectedDeliveryAdapter } from "../scripts/delivery-adapter.mjs";
+import { runSelectedStatus } from "../scripts/role-admission.mjs";
 
 const script = fileURLToPath(
   new URL("../scripts/delivery-adapter.mjs", import.meta.url),
@@ -134,6 +135,29 @@ test("selected forwarding cannot start in an unenrolled workspace", async (t) =>
     }),
     /requires App Coordinator admission/,
   );
+});
+
+test("selected review reads require admission and refuse mutations", async (t) => {
+  const { root } = fixture(t);
+  const reply = () => assert.fail("an unenrolled owner received a response");
+  for (const args of [
+    ["review", "show", "--app", "sample"],
+    ["msg", "status", techId],
+  ]) {
+    await assert.rejects(
+      runSelectedStatus(root, {}, args, reply),
+      /requires App Coordinator admission/,
+    );
+  }
+  for (const args of [
+    ["review", "deliver", "--app", "sample"],
+    ["msg", "done", techId],
+  ]) {
+    await assert.rejects(
+      runSelectedStatus(root, {}, args, reply),
+      /Unsupported selected status or review read/,
+    );
+  }
 });
 
 test("an adapter with a mismatched admission build cannot reach the workspace", (t) => {

@@ -127,6 +127,12 @@ A recovered wake prompts collection, and the recipient records handling separate
 
 ### Review evidence
 
+- On the admitted successor, the trusted App Coordinator owner invokes
+  `runSelectedStatus(root, owner, argv, reply)` from
+  `scripts/role-admission.mjs` for `review show` and exact `msg status` reads.
+  Pass the command and its options as an array without a root override. Use
+  the admitted role's binding for original message bodies. Follow the existing
+  handling and retention rules separately.
 - The review records durable questions and each owner's latest answer reference without answer text. Keep these separate from local markers and exact native prompt visibility. Codex history and coarse state can leave the live prompt unknown. Verify the exact prompt with its owner or report the missing evidence and preserve its guard.
 - Native queue reads are separate from the durable inbox. Check worker lineage under the actual parent. The slot's verified observations, previously verified observations and persisted archive-read progress describe different coverage. Report partial lineage, unavailable worker queues and refused acknowledgments under their owning parent, with a reason and next boundary.
 - Report a newly observed failure separately from failures already reported in earlier slots. The [review reference](https://github.com/andornaut/coordination-kit/blob/v11.0.0/docs/reference/review.md) defines the recorded fields and observation limits.

@@ -147,20 +147,19 @@ export async function runSelectedInbox(
   });
 }
 
-/** Dispatch only the read operations used by the app-status skill. */
+/** Dispatch read operations for app status and scheduled review. */
 export async function runSelectedStatus(root, owner, argv, reply) {
   const workspace = realpathSync(root);
   const args = [...argv];
   if (!owner || typeof reply !== "function")
     throw new Error("Selected status requires an in-process owner and reply");
   const [command, subcommand] = args;
-  if (
-    command !== "status" &&
-    !(subcommand === "list" && (command === "question" || command === "hold"))
-  )
-    throw new Error(
-      "Selected status supports status, question list and hold list",
-    );
+  const allowed =
+    command === "status" ||
+    (subcommand === "list" && (command === "question" || command === "hold")) ||
+    (command === "review" && subcommand === "show") ||
+    (command === "msg" && subcommand === "status");
+  if (!allowed) throw new Error("Unsupported selected status or review read");
   return withLauncherRegistry(workspace, owner, null, async (access) =>
     reply(await access.dispatch(args)),
   );
