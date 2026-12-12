@@ -288,6 +288,40 @@ Every Claude ↔ Codex handoff starts one fresh root conversation for each selec
 
 If the target lacks quota, leave explicitly prepared targets idle and keep routing unchanged. If the source cannot act, the target coordinator may run the [recovery prepare](../../skills/game-handoff/SKILL.md#recovery-prepare-source-cannot-act) with the user's approval. A handoff never starts tests, builds or releases merely to move ownership.
 
+## Rename the coordinator
+
+For a display-name change, update the conversation and project labels, tmux
+window, skills and documentation. Keep the registry ID and checkout path
+stable. A display-name change needs no outage.
+
+For a repository and checkout rename, prepare everything before opening one
+maintenance window:
+
+1. Confirm the destination names and paths. Inventory the registered roles,
+   active workers, runner owners, launch roots, Git remote, review and delivery
+   routes, and any absolute references to the checkout. Record the current
+   registry revision, journal head, runner controls and ingest cursors.
+2. Rehearse the checkout move on a disposable copy using the exact supported
+   Coordination Kit rebind procedure. Verify access to the same journal,
+   original messages, work, holds, pending decisions and handoffs. Keep
+   external state in place. Include a stored role ID change only if explicitly
+   required and rehearse its order with the checkout move. Qualify the
+   reversal before booking the outage.
+3. At the window, quiesce the affected writers, preserve pending prompts and
+   drafts, and drain the affected runners through their supported lifecycle.
+   Verify that the old processes and locks are gone. Leave unrelated
+   applications and shared infrastructure running.
+4. Move and rebind the checkout, rename the GitHub repository if in scope,
+   and update the remote and absolute launch references. Start the same
+   registered roles and runner lanes using the verified paths. Check the
+   journal and registry, pending records, live session identities, runner
+   singleton locks, unchanged schedules and delivery controls. If a check
+   fails, keep writers fenced and use the rehearsed reversal.
+5. Verify the next genuine review and scheduled departure. Remove temporary
+   aliases and relocation material once their consumers have switched.
+
+Keep unrelated kit releases and delivery repairs on their own schedules.
+
 ## Conventions
 
 - Test suites and harnesses run in isolated containers, with only the project checkout and scratch writable. Preserve per-job CPU, memory and worker caps.

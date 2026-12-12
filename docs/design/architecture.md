@@ -59,9 +59,9 @@ path so each game runner can adopt the release at its own checked cutover.
 of apps. Coordination Kit already handles coordination among agents, including inside a
 single app. The checkout and operational role key still use `game-coordinator`.
 
-1. Keep game-specific roles, policy and schedules in this workspace's configuration and policy docs.
-2. Before a live rename, inventory repository and package names, checkout paths, configuration and launchers, the registry and role catalog, grants, routes, runner pins, and old role references in handoffs, work and messages. Qualify a migration that preserves existing references, state and authority.
-3. Move live identities at an operator-reviewed boundary. Verify session binding, message handling, a genuine scheduled review and exact delivery before retiring compatibility paths.
+Keep the display name independent of the registry ID and checkout path.
+The [rename runbook](../guides/operations.md#rename-the-coordinator) covers
+label changes and the maintenance window for moving the live checkout.
 
 ## Current game workspace
 
