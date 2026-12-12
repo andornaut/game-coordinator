@@ -181,10 +181,9 @@ export function queueOrientation(
       ...prefix,
       "msg",
       "send",
+      id,
       "--to",
       slot.role,
-      "--id",
-      id,
       "--body-file",
       brief.path,
     ]);

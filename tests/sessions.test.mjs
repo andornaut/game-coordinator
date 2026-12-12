@@ -1172,10 +1172,9 @@ test("orientation is one root-qualified store send that wakes itself, with a sta
     "/repo",
     "msg",
     "send",
+    first.id,
     "--to",
     slot().role,
-    "--id",
-    first.id,
     "--body-file",
     brief.path,
   ]);
@@ -1423,7 +1422,7 @@ test("delayed frontend visibility requires explicit guarded orientation completi
       messages.push(args);
       // The store send seam: a repeated ID with identical content stores nothing new.
       const option = (name) => args[args.indexOf(name) + 1];
-      const id = option("--id");
+      const id = args[5];
       const record = {
         id,
         to: option("--to"),
@@ -1570,7 +1569,7 @@ test("Claude brief dispatch does not require the Codex control socket", async (t
         messages.push(args);
         return {
           duplicate: false,
-          message: { id: args[args.indexOf("--id") + 1], state: "sent" },
+          message: { id: args[5], state: "sent" },
           wake: { status: "accepted" },
         };
       },
