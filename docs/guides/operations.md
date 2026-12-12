@@ -208,7 +208,11 @@ Run `npm start` from the game-coordinator checkout to bring the workspace up. It
 npm start
 npm start -- --role game-coordinator --role art-kit
 npm start -- --harness claude
+npm start -- --sessions-only
 ```
+
+Use `--sessions-only` when delivery is managed separately. It resumes the selected
+roles and skips runner inspection and lifecycle operations.
 
 - Every registered role resumes on the harness the registry resolves for it, through the same path as `sessions.mjs resume`. Live panes are preserved, only missing or dead slots start, and blocked slots are reported without changes.
 - `--role ROLE` (repeatable) limits the roles, and limits runners to games whose bus owner is selected. `--harness claude|codex` only asserts the registry: start refuses when any selected role resolves to another harness. A harness change goes through the [game-handoff](../../skills/game-handoff/SKILL.md) skill.

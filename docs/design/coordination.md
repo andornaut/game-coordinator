@@ -30,3 +30,4 @@ The role catalog, startup orientation, shared tooling adoption and the work prot
 | gc-0067 | Adopt the Delivery Kit app selector bridge                             | [gc-0067.md](../work/gc-0067.md) |
 | gc-0068 | Adopt the guarded inbox recovery fix                                   | [gc-0068.md](../work/gc-0068.md) |
 | gc-0069 | Qualify game composition across standalone kits                        | [gc-0069.md](../work/gc-0069.md) |
+| gc-0070 | Make one-app setup independent and introduce App Coordinator           | [gc-0070.md](../work/gc-0070.md) |

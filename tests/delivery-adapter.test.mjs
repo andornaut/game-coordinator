@@ -12,14 +12,14 @@ const script = fileURLToPath(
 const techId = "00000000-0000-0000-0000-000000000001";
 const artId = "00000000-0000-0000-0000-000000000002";
 
-function fixture(t) {
+function fixture(t, appPath = "../sample") {
   const dir = mkdtempSync(join(tmpdir(), "delivery-composition-"));
   t.after(() => rmSync(dir, { recursive: true }));
   const root = join(dir, "coordinator");
-  const repo = join(dir, "sample");
+  const repo = join(root, appPath);
   const registryDir = join(root, ".coordination-kit");
   mkdirSync(registryDir, { recursive: true });
-  mkdirSync(repo);
+  mkdirSync(repo, { recursive: true });
   const config = {
     schema: 1,
     timezone: "America/Toronto",
@@ -29,7 +29,7 @@ function fixture(t) {
     apps: {
       sample: {
         name: "Sample",
-        path: "../sample",
+        path: appPath,
         roles: ["sample/tech", "sample/art"],
       },
     },
@@ -176,6 +176,40 @@ test("the adapter grants only the active bound operator with every required scop
   registry.roles["sample/tech"].phase = "held";
   write();
   assert.match(run(authorize, operator).stderr, /active operator/);
+});
+
+test("one repository and one custom role can use the adapter without a coordinator role", (t) => {
+  const { root, repo, config, registry, reports, write, run } = fixture(t, ".");
+  config.apps.sample.roles = ["maintainer"];
+  config.wakeMinutes = [];
+  delete config.appStateRoot;
+  delete config.appStateDir;
+  config.permissions.maintainer = config.permissions["sample/tech"];
+  delete config.permissions["sample/tech"];
+  registry.roles = { maintainer: registry.roles["sample/tech"] };
+  registry.roles.maintainer.worktree = ".";
+  registry.operations.sample.busOwner = "maintainer";
+  reports.recipient = "maintainer";
+  reports.workerParents = [];
+  reports.scheduledTicks = false;
+  write();
+
+  const projection = json(run(["workspace", "--json"]));
+  assert.deepEqual(projection.wakeMinutes, []);
+  assert.equal(projection.apps.sample.repo, repo);
+  assert.equal(
+    projection.apps.sample.busDir,
+    join(root, ".coordination-kit/apps/sample/bus"),
+  );
+  assert.deepEqual(json(run(["check-config", "--app", "sample"])).problems, []);
+  assert.equal(
+    json(
+      run(["authorize", "--app", "sample", "--supervise"], {
+        CODEX_THREAD_ID: techId,
+      }),
+    ).role,
+    "maintainer",
+  );
 });
 
 test("the adapter forwards only the selected Coordination Kit protocol", (t) => {

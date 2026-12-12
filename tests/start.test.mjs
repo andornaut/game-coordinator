@@ -390,4 +390,22 @@ test("start reports one line per role and runner and exits nonzero when blocked"
     "role game/tech  claude  live  preserved",
     "runner game  pid 4242  operator ok  kept",
   ]);
+  lines.length = 0;
+  const sessionsOnly = [
+    "--root",
+    "/",
+    "--sessions-only",
+    "--role",
+    "game/tech",
+  ];
+  const sessionsOnlyCode = await main(
+    { ...ports, dk: () => assert.fail("sessions-only contacted Delivery Kit") },
+    sessionsOnly,
+  );
+  assert.equal(sessionsOnlyCode, 0);
+  assert.deepEqual(lines, ["role game/tech  claude  live  preserved"]);
+  await assert.rejects(
+    main(ports, [...sessionsOnly, "--force-rebind"]),
+    /cannot be combined/,
+  );
 });
