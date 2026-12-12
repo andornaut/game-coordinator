@@ -152,7 +152,7 @@ location, pins, roles and approvals.
 
 1. Create or prepare the game repository on `main`. Commit its source, checks and kit pins,
    a lockfile and schema-1 `delivery-kit.json`. See the
-   [Delivery Kit configuration reference](https://github.com/andornaut/delivery-kit/blob/v10.0.0/docs/reference/configuration.md)
+   [Delivery Kit configuration reference](https://github.com/andornaut/delivery-kit/blob/v10.0.3/docs/reference/configuration.md)
    for the shape. Set the display name in the coordinator's app entry.
    Name `game-coordinator` in `reports.recipient` and `reports.workerParents`. Use existing shared
    checks and actual required CI names. Pick an approved unused departure minute, keep
