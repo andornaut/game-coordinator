@@ -1,9 +1,9 @@
 ---
-name: workspace-status
-description: Report outstanding and in-progress work across one coordination workspace, including every registered app and shared role. Include current decisions, holds and recent deliveries. Use for workspace status, backlog, progress or an audit of user requests and their outcomes.
+name: app-status
+description: Report outstanding and in-progress work across all registered apps, kits and agents in the current coordination system. Include current decisions, holds and recent deliveries. Use for app status, status, backlog, progress or an audit of user requests.
 ---
 
-# Workspace status
+# App status
 
 Use the workspace-installed Coordination Kit CLI. Resolve the workspace root from the registry. By default, cover every registered app, kit and shared role in that workspace. Run `node <root>/node_modules/@andornaut/coordination-kit/dist/cli.js --root <root>` followed by the commands below.
 
