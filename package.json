@@ -1,5 +1,5 @@
 {
-  "name": "game-coordinator",
+  "name": "app-coordinator",
   "private": true,
   "scripts": {
     "prepare": "husky",

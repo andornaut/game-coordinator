@@ -35,8 +35,7 @@ Kit integration. The Delivery Kit 11 adapter path is available for a future roll
 
 **App Coordinator** is the product name. Its scope is a shared portfolio
 of apps. Coordination Kit already handles coordination among agents, including inside a
-single app. This repository, its active role and its runtime identifiers currently use
-`game-coordinator`.
+single app. The checkout and operational role key still use `game-coordinator`.
 
 1. Keep game-specific roles, policy and schedules in this workspace's configuration and policy docs.
 2. Before a live rename, inventory repository and package names, checkout paths, configuration and launchers, the registry and role catalog, grants, routes, runner pins, and old role references in handoffs, work and messages. Qualify a migration that preserves existing references, state and authority.
